@@ -257,43 +257,80 @@
             <span>Univo Super admin</span>
         </div>
         
-        <nav class="nav-menu">
-            <a href="{% url 'custom_admin:dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                <i class="fa-solid fa-chart-pie"></i>
-                Dashboard
-            </a>
-            <a href="{% url 'custom_admin:users' %}" class="nav-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
-                <i class="fa-solid fa-users"></i>
-                Users
-            </a>
-            <a href="{% url 'custom_admin:communities' %}" class="nav-item {% if request.resolver_match.url_name == 'communities' %}active{% endif %}">
-                <i class="fa-solid fa-layer-group"></i>
-                Communities
-            </a>
-            <a href="{% url 'custom_admin:posts' %}" class="nav-item {% if request.resolver_match.url_name == 'posts' %}active{% endif %}">
-                <i class="fa-solid fa-images"></i>
-                Posts
-            </a>
-            <a href="{% url 'custom_admin:meetups' %}" class="nav-item {% if request.resolver_match.url_name == 'meetups' %}active{% endif %}">
-                <i class="fa-solid fa-calendar-days"></i>
-                Meetups
-            </a>
-            <a href="{% url 'custom_admin:contact_messages' %}" class="nav-item {% if request.resolver_match.url_name == 'contact_messages' %}active{% endif %}">
-                <i class="fa-solid fa-envelope-open-text"></i>
-                Contact Messages
-            </a>
+<nav class="nav-menu">
 
-            
-            <a href="/admin/" class="nav-item" style="color: #f59e0b;">
-                <i class="fa-solid fa-sliders"></i>
-                UniVo Administration
-            </a>
-            
-            <a href="/" class="nav-item logout-btn" style="margin-top: auto;">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                Exit to Site
-            </a>
-        </nav>
+    {% if request.is_custom_super_admin %}
+    <a href="{% url 'custom_admin:roles_permissions' %}"
+   class="nav-item {% if request.resolver_match.url_name == 'roles_permissions' %}active{% endif %}">
+    <i class="fa-solid fa-user-lock"></i>
+    <span>Roles & Permissions</span>
+</a>
+
+    <a href="{% url 'custom_admin:dashboard' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{% url 'custom_admin:custom_admins' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'custom_admins' %}active{% endif %}">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Custom Admins</span>
+    </a>
+    {% endif %}
+
+    {% if 'users.view' in request.admin_permissions %}
+    <a href="{% url 'custom_admin:users' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
+        <i class="fa-solid fa-users"></i>
+        <span>Users</span>
+    </a>
+    {% endif %}
+
+    {% if 'communities.view' in request.admin_permissions %}
+    <a href="{% url 'custom_admin:communities' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'communities' %}active{% endif %}">
+        <i class="fa-solid fa-people-group"></i>
+        <span>Communities</span>
+    </a>
+    {% endif %}
+
+    {% if 'posts.view' in request.admin_permissions %}
+    <a href="{% url 'custom_admin:posts' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'posts' %}active{% endif %}">
+        <i class="fa-solid fa-newspaper"></i>
+        <span>Posts</span>
+    </a>
+    {% endif %}
+
+    {% if 'meetups.view' in request.admin_permissions %}
+    <a href="{% url 'custom_admin:meetups' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'meetups' %}active{% endif %}">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Meetups</span>
+    </a>
+    {% endif %}
+
+    {% if 'support.view' in request.admin_permissions %}
+    <a href="{% url 'custom_admin:contact_messages' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'contact_messages' %}active{% endif %}">
+        <i class="fa-solid fa-envelope"></i>
+        <span>Contact Messages</span>
+    </a>
+    {% endif %}
+
+    <a href="/admin/" class="nav-item">
+        <i class="fa-solid fa-gear"></i>
+        <span>UniVo Administration</span>
+    </a>
+
+    <a href="/" class="nav-item">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Exit to Site</span>
+    </a>
+
+</nav>
+
     </aside>
 
     <main class="main-wrapper">

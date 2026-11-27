@@ -1,5 +1,7 @@
 from django.utils import timezone
+from django.shortcuts import redirect
 from .models import user
+
 
 class ActiveUserMiddleware:
     def __init__(self, get_response):
@@ -7,12 +9,19 @@ class ActiveUserMiddleware:
 
     def __call__(self, request):
         if 'userid' in request.session:
-            try:
-                # Update last_seen for the logged-in user
-                userid = request.session['userid']
-                user.objects.filter(pk=userid).update(last_seen=timezone.now())
-            except Exception:
-                pass
-        
+            userid = request.session['userid']
+
+            current_user = user.objects.filter(pk=userid).only(
+                'is_suspended'
+            ).first()
+
+            if not current_user or current_user.is_suspended:
+                request.session.flush()
+                return redirect('signin')
+
+            user.objects.filter(pk=userid).update(
+                last_seen=timezone.now()
+            )
+
         response = self.get_response(request)
         return response

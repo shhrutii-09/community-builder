@@ -43,6 +43,7 @@ GENDER_CHOICES = [('male', 'Male'), ('female', 'Female')]
 
 class UserForm(forms.ModelForm):
     gender = forms.ChoiceField(choices=GENDER_CHOICES, widget=forms.RadioSelect)
+
     state_select = forms.ModelChoiceField(
         queryset=state.objects.all(),
         required=False,
@@ -51,10 +52,19 @@ class UserForm(forms.ModelForm):
     )
     new_password = forms.CharField(
         required=False,
-        label='Set new password',
-        widget=forms.PasswordInput(render_value=False, attrs={'autocomplete': 'new-password'}),
-        help_text='Leave blank to keep the current password. Passwords are stored hashed and can never be viewed.',
+        label='Set password',
+        widget=forms.PasswordInput(
+            render_value=False,
+            attrs={'autocomplete': 'new-password'}
+        ),
     )
+    def clean_new_password(self):
+        pw = self.cleaned_data.get('new_password')
+        if pw:
+            err = password_error(pw)
+            if err:
+                raise forms.ValidationError(err)
+        return pw
 
     class Meta:
         model = user
@@ -62,7 +72,7 @@ class UserForm(forms.ModelForm):
         # last_*: maintained automatically by the app. They were rendered as hidden
         # inputs that failed validation, so any user who had ever logged in could
         # not be saved from this page.
-        exclude = ('password', 'last_checked_chats', 'last_checked_activity',
+        exclude = ('password',     'is_suspended', 'last_checked_chats', 'last_checked_activity',
                    'last_checked_invites', 'last_seen')
         widgets = {
             'dob': forms.DateInput(attrs={
@@ -73,16 +83,20 @@ class UserForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance and self.instance.pk and self.instance.cityid:
-            self.fields['state_select'].initial = self.instance.cityid.stateid
 
-    def clean_new_password(self):
-        pw = self.cleaned_data.get('new_password')
-        if pw:
-            err = password_error(pw)
-            if err:
-                raise forms.ValidationError(err)
-        return pw
+        if self.instance and self.instance.pk:
+            self.fields.pop('new_password', None)
+
+            if self.instance.cityid:
+                self.fields['state_select'].initial = self.instance.cityid.stateid
+
+    # def clean_new_password(self):
+    #     pw = self.cleaned_data.get('new_password')
+    #     if pw:
+    #         err = password_error(pw)
+    #         if err:
+    #             raise forms.ValidationError(err)
+    #     return pw
 
     class Media:
         js = ('admin/js/admin_state_city.js',)
@@ -94,12 +108,46 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ('userid', 'username', 'email', 'gender', 'registrationdt')
     search_fields = ('username', 'email')
 
+    def get_fields(self, request, obj=None):
+        fields = [
+            'username',
+            'email',
+            'gender',
+            'dob',
+            'phone',
+            'cityid',
+            'state_select',
+            'profile',
+            'bio',
+            'google_id',
+        ]
+
+        if obj is None:
+            fields.append('new_password')
+
+        return fields
+
+    actions = None
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    # def save_model(self, request, obj, form, change):
+    #     new_pw = form.cleaned_data.get('new_password')
+    #     if new_pw:
+    #         obj.password = make_password(new_pw)
+    #     elif not change:
+    #         obj.password = make_password(None)  # unusable until a password is set
+    #     super().save_model(request, obj, form, change)
+
     def save_model(self, request, obj, form, change):
         new_pw = form.cleaned_data.get('new_password')
+
         if new_pw:
             obj.password = make_password(new_pw)
         elif not change:
-            obj.password = make_password(None)  # unusable until a password is set
+            obj.password = make_password(None)
+
         super().save_model(request, obj, form, change)
 
     class Media:

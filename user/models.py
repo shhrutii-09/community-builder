@@ -46,7 +46,7 @@ class state(models.Model):
 
     def __str__(self):
         return "%d-%s"%(self.stateid,self.statename)
-    
+
 #city
 class city(models.Model):
     cityid=models.AutoField(primary_key=True)
@@ -63,7 +63,7 @@ class category(models.Model):
 
     def __str__(self):
         return "%d-%s"%(self.categoryid,self.categoryname)
-    
+
 #subcategory
 class subcategory(models.Model):
     subcategoryid=models.AutoField(primary_key=True)
@@ -95,10 +95,11 @@ class user(models.Model):
     last_seen=models.DateTimeField(null=True, blank=True)
     google_id=models.CharField(max_length=255, null=True, blank=True)  # Google OAuth user ID
     phone=models.CharField(max_length=15, null=True, blank=True)
+    is_suspended = models.BooleanField(default=False)
 
     def __str__(self):
         return "%d-%s"%(self.userid,self.username)
-    
+
 class UserSettings(models.Model):
     user = models.OneToOneField(user, on_delete=models.CASCADE, related_name='settings')
     # Appearance
@@ -121,10 +122,10 @@ class UserSettings(models.Model):
     # Advanced
     ai_recommendations = models.BooleanField(default=True)
     two_factor_auth = models.BooleanField(default=False)
-    
+
     def __str__(self):
         return f"Settings for {self.user.username}"
-    
+
 #community
 class community(models.Model):
     communityid=models.AutoField(primary_key=True)
@@ -137,10 +138,10 @@ class community(models.Model):
     userid=models.ForeignKey(user,on_delete=models.CASCADE)
     is_paid=models.BooleanField(default=False)
     price=models.IntegerField(default=0, blank=True)
-    
+
     def __str__(self):
         return "%d-%s"%(self.communityid,self.communitytitle)
-    
+
 #communitymember
 ROLE_CHOICES = [('admin', 'Admin'), ('member', 'Member')]
 
@@ -161,7 +162,7 @@ class communitymember(models.Model):
     class Meta:
         verbose_name = "Community Member"
         verbose_name_plural = "Community Members"
-    
+
 #post
 class post(models.Model):
     postid=models.AutoField(primary_key=True)
@@ -183,7 +184,7 @@ class post(models.Model):
             ext = os.path.splitext(self.thumbnail.name)[1].lower()
             return ext in ['.mp4', '.mov', '.avi', '.wmv', '.webm', '.mkv']
         return False
-    
+
 #comment
 class comment(models.Model):
     commentid=models.AutoField(primary_key=True)
@@ -194,7 +195,7 @@ class comment(models.Model):
 
     def __str__(self):
         return "%d-%s"%(self.commentid,self.comment)
-    
+
 #like
 class like(models.Model):
     likeid=models.AutoField(primary_key=True)
@@ -204,7 +205,7 @@ class like(models.Model):
 
     def __str__(self):
         return "%d-%d"%(self.postid.pk,self.userid.pk)
-    
+
 #follow
 class follow(models.Model):
     followid=models.AutoField(primary_key=True)
@@ -214,7 +215,7 @@ class follow(models.Model):
 
     def __str__(self):
         return "%d-%d"%(self.followerid,self.userid.pk)
-    
+
 #communityMessage
 class communityMessage(models.Model):
     communityMessageid=models.AutoField(primary_key=True)
@@ -223,10 +224,10 @@ class communityMessage(models.Model):
     image=models.ImageField(upload_to=chat_images_path, null=True, blank=True)
     senddt=models.DateTimeField(auto_now=True)
     communityid=models.ForeignKey(community,on_delete=models.CASCADE)
-    
+
     def __str__(self):
         return "%d-%s"%(self.communityMessageid,self.message)
-    
+
 #CommunityAdmins
 class communityAdmins(models.Model):
     communityAdminsid=models.AutoField(primary_key=True)
@@ -241,7 +242,7 @@ class communityAdmins(models.Model):
     class Meta:
         verbose_name = "Community Admin"
         verbose_name_plural = "Community Admins"
-    
+
 #chat
 class chat(models.Model):
     chatid=models.AutoField(primary_key=True)
@@ -255,7 +256,7 @@ class chat(models.Model):
 
     def __str__(self):
         return "%d-%d"%(self.senderid,self.receiverid)
-    
+
 #images
 class images(models.Model):
     imageid=models.AutoField(primary_key=True)

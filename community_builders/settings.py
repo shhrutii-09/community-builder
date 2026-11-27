@@ -31,8 +31,9 @@ if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-dev-only-key-do-not-use-in-production'
     else:
-        raise ImproperlyConfigured('SECRET_KEY environment variable is required when DEBUG is False.')
-
+        raise ImproperlyConfigured(
+            'SECRET_KEY environment variable is required when DEBUG is False.'
+        )
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
@@ -198,18 +199,6 @@ PASSWORD_RESET_TIMEOUT = config('PASSWORD_RESET_TIMEOUT', default=30 * 60, cast=
 # Public base URL used inside emails, e.g. https://univo.onrender.com
 # If empty, the URL of the incoming request is used (validated by ALLOWED_HOSTS).
 SITE_URL = config('SITE_URL', default='')
-
-# ── Email (used for notifications; prints to the console unless configured) ──
-# EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-# EMAIL_HOST=smtp.gmail.com
-# EMAIL_PORT=587
-# EMAIL_HOST_USER=shrutimp09@gmail.com
-# EMAIL_HOST_PASSWORD=zsnrcjitybtuwtpx
-# EMAIL_USE_TLS=True
-# DEFAULT_FROM_EMAIL = config(
-#     'DEFAULT_FROM_EMAIL',
-#     default='UniVo <no-reply@univo.local>'
-# )
 
 # ── Email Configuration ──
 EMAIL_BACKEND = config(

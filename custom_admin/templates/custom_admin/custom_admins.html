@@ -1,0 +1,246 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}Custom Admins | UniVo Administration{% endblock %}
+{% block page_title %}Custom Admin Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: left;
+    }
+
+    .modern-table th {
+        padding: 1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modern-table td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: middle;
+    }
+
+    .modern-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .modern-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .admin-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .admin-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .admin-details {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .admin-name {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .admin-email {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .status-badge, .type-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+    }
+
+    .status-badge.inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger-color);
+    }
+
+    .type-badge {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--text-primary);
+    }
+
+    .role-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .role-tag {
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text-primary);
+        font-size: 0.8rem;
+    }
+
+    .search-input {
+        background: rgba(0,0,0,0.2);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        outline: none;
+        width: 250px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="glass-panel">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap;">
+        <h2 style="font-size:1.25rem; font-weight:600;">
+            Registered Custom Admins
+        </h2>
+
+        <input
+            type="text"
+            id="adminSearch"
+            class="search-input"
+            placeholder="Search admins..."
+        >
+    </div>
+
+    <div class="table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Custom Admin</th>
+                    <th>Admin Type</th>
+                    <th>Assigned Roles</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Created By</th>
+                </tr>
+            </thead>
+
+            <tbody id="adminTableBody">
+                {% for admin in custom_admins %}
+                <tr>
+                    <td>
+                        <div class="admin-info">
+                            <div class="admin-avatar">
+                                {{ admin.account.username|slice:":1"|upper }}
+                            </div>
+
+                            <div class="admin-details">
+                                <span class="admin-name">
+                                    {{ admin.account.username }}
+                                </span>
+                                <span class="admin-email">
+                                    {{ admin.account.email|default:"No email" }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if admin.is_super_admin %}
+                            <span class="type-badge">Super Admin</span>
+                        {% else %}
+                            <span class="type-badge">Delegated Admin</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="role-list">
+                            {% for role in admin.roles.all %}
+                                <span class="role-tag">{{ role.name }}</span>
+                            {% empty %}
+                                <span style="color:var(--text-secondary);">
+                                    No roles assigned
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if admin.is_active and admin.account.is_active %}
+                            <span class="status-badge">Active</span>
+                        {% else %}
+                            <span class="status-badge inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ admin.created_at|date:"M d, Y" }}
+                    </td>
+
+                    <td>
+                        {% if admin.created_by %}
+                            {{ admin.created_by.username }}
+                        {% else %}
+                            <span style="color:var(--text-secondary);">
+                                System
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                        No Custom Admin accounts found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const adminSearch = document.getElementById('adminSearch');
+
+    adminSearch.addEventListener('input', function () {
+        const searchValue = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#adminTableBody tr');
+
+        rows.forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(searchValue)
+                ? ''
+                : 'none';
+        });
+    });
+</script>
+{% endblock %}

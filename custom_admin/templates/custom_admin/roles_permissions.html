@@ -1,0 +1,192 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}Roles & Permissions | UniVo Administration{% endblock %}
+{% block page_title %}Roles & Permissions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-heading {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .modern-table th {
+        padding: 1rem;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modern-table td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        vertical-align: top;
+    }
+
+    .modern-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .role-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .role-description {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-top: 4px;
+    }
+
+    .permission-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .permission-tag {
+        display: inline-block;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        background: rgba(99,102,241,0.12);
+        color: var(--text-primary);
+        font-size: 0.8rem;
+    }
+
+    .module-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        text-transform: capitalize;
+    }
+
+    .muted {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="section-panel">
+    <h2 class="section-heading">Existing Admin Roles</h2>
+
+    <div class="table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Description</th>
+                    <th>Assigned Permissions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for role in roles %}
+                <tr>
+                    <td>
+                        <span class="role-name">{{ role.name }}</span>
+                    </td>
+
+                    <td>
+                        <span class="role-description">
+                            {{ role.description|default:"No description provided." }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="permission-list">
+                            {% for permission in role.permissions.all %}
+                                <span class="permission-tag">
+                                    {{ permission.codename }}
+                                </span>
+                            {% empty %}
+                                <span class="muted">No permissions assigned</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align:center; padding:2rem;">
+                        No roles have been created yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="section-panel">
+    <h2 class="section-heading">Available Permissions</h2>
+
+    <div class="table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Permission</th>
+                    <th>Codename</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for permission in permissions %}
+                <tr>
+                    <td>
+                        <span class="module-name">{{ permission.module }}</span>
+                    </td>
+
+                    <td>{{ permission.name }}</td>
+
+                    <td>
+                        <span class="permission-tag">
+                            {{ permission.codename }}
+                        </span>
+                    </td>
+
+                    <td class="muted">
+                        {{ permission.description|default:"—" }}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align:center; padding:2rem;">
+                        No permissions found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

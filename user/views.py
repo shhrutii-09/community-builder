@@ -35,13 +35,13 @@ def filter_visible_posts(queryset, viewer_id):
     if not viewer_id:
         # Public posts only for non-logged in users
         return queryset.filter(
-            Q(userid__settings__profile_visibility='public') | 
+            Q(userid__settings__profile_visibility='public') |
             Q(userid__settings__isnull=True)
         )
-    
+
     # Get IDs of users the viewer is following
     following_ids = list(follow.objects.filter(followerid=viewer_id).values_list('userid_id', flat=True))
-    
+
     return queryset.filter(
         Q(userid__userid=viewer_id) |                       # My own posts
         Q(userid__settings__profile_visibility='public')|   # Public users
@@ -62,16 +62,16 @@ def home(request):
         return render(request, 'home.html', data)
 
     u = user.objects.get(pk=userid)
-    
+
     # --- Stories Section ---
     # Get stories from last 24 hours from following users + self
     last_24h = timezone.now() - timedelta(hours=24)
     following_ids = follow.objects.filter(followerid=userid).values_list('userid_id', flat=True)
-    
+
     # Get everyone's stories (following + self)
     story_user_ids = list(following_ids) + [userid]
     recent_stories = story.objects.filter(
-        userid_id__in=story_user_ids, 
+        userid_id__in=story_user_ids,
         createddt__gte=last_24h
     ).order_by('createddt').select_related('userid')
 
@@ -84,7 +84,7 @@ def home(request):
         except Exception:
             pass
     recent_stories = valid_stories
-    
+
     # Group stories by user and check if they are "seen"
     stories_by_user = {}
     for s in recent_stories:
@@ -95,7 +95,7 @@ def home(request):
                 'stories': [],
                 'all_seen': True # Assume all seen until we find an unseen one
             }
-        
+
         # Check if THIS specific story is seen
         story_is_seen = StorySeen.objects.filter(storyid=s, userid_id=userid).exists()
         if not story_is_seen:
@@ -123,7 +123,7 @@ def home(request):
     my_data = stories_by_user.get(userid, {'stories': [], 'all_seen': True})
     my_stories_json = json.dumps(my_data['stories'])
     my_all_seen = my_data['all_seen']
-    
+
     other_users_stories = []
     for uid, data in stories_by_user.items():
         if uid != userid:
@@ -136,13 +136,13 @@ def home(request):
 
     user_communities = communitymember.objects.filter(userid=u, status=1).values_list('communityid', flat=True)
     creator_communities = community.objects.filter(userid=u).values_list('communityid', flat=True)
-    
+
     all_my_communities = set(user_communities) | set(creator_communities)
 
     # Active Users (Users active in the last 5 minutes)
     five_minutes_ago = timezone.now() - timedelta(minutes=5)
     active_users = user.objects.filter(last_seen__gte=five_minutes_ago).exclude(userid=userid).order_by('?')[:4]
-    
+
     # Check if AI Recommendations are disabled
     has_ai_recs = True
     if hasattr(u, 'usersettings') and not u.usersettings.ai_recommendations:
@@ -158,7 +158,7 @@ def home(request):
 
     # --- Latest Activities (Likes, Comments, Follows on current user) ---
     my_posts = post.objects.filter(userid=userid).values_list('postid', flat=True)
-    
+
     recent_comments = comment.objects.filter(postid__in=my_posts).select_related('userid').order_by('-createddt')[:5]
     recent_likes = like.objects.filter(postid__in=my_posts).select_related('userid', 'postid').order_by('-likeid')[:5] # Assuming likeid order for recency
     recent_follows = follow.objects.filter(userid=userid).order_by('-followid')[:5] # Users who followed me
@@ -233,21 +233,21 @@ def add_story(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     if request.method == 'POST':
         image = request.FILES.get('story_image')
         if image:
             u = user.objects.get(pk=userid)
             s = story.objects.create(userid=u, image=image)
             s.save()
-    
+
     return redirect('home')
 
 def mark_story_seen(request):
     userid = request.session.get('userid')
     if not userid:
         return JsonResponse({'success': False, 'error': 'Not logged in'})
-    
+
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
@@ -260,7 +260,7 @@ def mark_story_seen(request):
                 return JsonResponse({'success': True})
         except Exception as e:
             return JsonResponse({'success': False, 'error': str(e)})
-            
+
     return JsonResponse({'success': False, 'error': 'Invalid request'})
 
 def blog_list(request):
@@ -277,13 +277,13 @@ def buzz(request):
         return redirect('signin')
 
     u = user.objects.get(pk=userid)
-    
+
     # Get IDs of users current user is following
     following_ids = list(follow.objects.filter(followerid=userid).values_list('userid_id', flat=True))
-    
+
     # Add logged user to the list to see their own posts
     feed_user_ids = following_ids + [userid]
-    
+
     if feed_user_ids:
         # Get posts from followed users and self, but ONLY personal posts (no community)
         # Note: buzz already checks following_ids, but filter_visible_posts provides a double-check and consistency
@@ -320,7 +320,7 @@ def add_buzz_post(request):
         thumb = request.FILES.get('thumbnail')
 
         u = user.objects.get(pk=userid)
-        
+
         # Create a post without a community
         p = post.objects.create(
             posttitle=title,
@@ -330,7 +330,7 @@ def add_buzz_post(request):
             isapproved=True # Auto-approve personal posts
         )
         p.save()
-        
+
     return redirect('buzz')
 
 def edit_buzz_post(request, post_id):
@@ -434,6 +434,11 @@ def signin(request):
             return render(request,'sign-in.html',data)
         else:
             clear_attempts('login', request, email)
+            if u.is_suspended:
+                msg = "Your account has been suspended. Please contact support."
+                if is_ajax:
+                    return JsonResponse({"success": False, "msg": msg})
+                return render(request, 'sign-in.html', {"simsg": msg})
 
             # Two-factor authentication. (UserSettings uses related_name='settings',
             # so the old `u.usersettings` lookup never matched and 2FA was never enforced.)
@@ -494,6 +499,14 @@ def verify_2fa(request):
 
     if not pending_userid or not expected_otp:
         return redirect('signin')
+
+    pending_user = user.objects.filter(pk=pending_userid).first()
+
+    if not pending_user or pending_user.is_suspended:
+        _clear_pending_2fa(request)
+        return render(request, 'sign-in.html', {
+            "simsg": "Your account is suspended or unavailable. Please contact support."
+        })
 
     if time.time() > request.session.get('2fa_expires', 0):
         _clear_pending_2fa(request)
@@ -659,11 +672,11 @@ def google_callback(request):
         _os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
     state = request.session.get('google_oauth_state')
     code_verifier = request.session.get('google_code_verifier')
-    
+
     if not state:
         print("GOOGLE AUTH ERROR: No state in session")
         return redirect('signin')
-    
+
     if request.GET.get('state') != state:
         print(f"GOOGLE AUTH ERROR: State mismatch. Session: {state}, GET: {request.GET.get('state')}")
         return redirect('signin')
@@ -729,7 +742,10 @@ def google_callback(request):
         existing_user.save()
         # Initialize Settings if missing
         UserSettings.objects.get_or_create(user=existing_user)
-        
+
+    if existing_user.is_suspended:
+        return redirect('signin')
+
     request.session.cycle_key()
     request.session['userid'] = existing_user.userid
     request.session['username'] = existing_user.username
@@ -744,7 +760,7 @@ def group(request):
     joined_ids = set()
     pending_ids = set()
     admin_ids = set()
-    
+
     if userid:
         joined_ids = set(
             communitymember.objects.filter(userid__userid=userid, status=1).values_list('communityid_id', flat=True)
@@ -785,7 +801,7 @@ def group(request):
         communities = communities.filter(userid__cityid_id=search_city)
     if search_members and search_members.isdigit():
         communities = communities.filter(num_members__gte=int(search_members))
-    
+
     data = {
         'communities': communities,
         'joined_ids': joined_ids,
@@ -1025,11 +1041,11 @@ def verify_payment(request, community_id):
 
 def create_group(request):
     allowed_categories = ['Event', 'Music', 'Programming', 'Sports', 'Gaming', 'Technology', 'Art', 'Education']
-    
+
     # Let's ensure these basic categories exist
     for cat_name in allowed_categories:
         category.objects.get_or_create(categoryname=cat_name)
-        
+
     data = {
         "categories": category.objects.all().order_by('categoryname'),
     }
@@ -1040,14 +1056,14 @@ def create_group(request):
         bg_image = request.FILES.get('background_image')
         cat_id = request.POST.get('category')
         is_paid = request.POST.get('is_paid') == 'on'
-        
+
         price = 0
         if is_paid:
             try:
                 price = int(request.POST.get('price', 0))
             except ValueError:
                 price = 0
-        
+
         userid = request.session.get('userid')
         if not userid:
             return redirect('signin')
@@ -1056,11 +1072,11 @@ def create_group(request):
         cat = category.objects.get(pk=cat_id)
 
         c = community.objects.create(
-            communitytitle=title, 
-            discription=desc, 
-            thumbnail=thumb, 
+            communitytitle=title,
+            discription=desc,
+            thumbnail=thumb,
             background_image=bg_image,
-            categoryid=cat, 
+            categoryid=cat,
             userid=u,
             is_paid=is_paid,
             price=price
@@ -1081,9 +1097,9 @@ def create_group(request):
             role='admin'
         )
         cm.save()
-        
+
         return redirect('group')
-        
+
     return render(request, 'create-group.html', data)
 
 def edit_community(request, community_id):
@@ -1092,7 +1108,7 @@ def edit_community(request, community_id):
         return redirect('signin')
 
     c = community.objects.get(pk=community_id)
-    
+
     # Ensure only admins can edit
     if not _is_community_admin(userid, c):
         return redirect('community_detail', community_id=community_id)
@@ -1109,27 +1125,27 @@ def edit_community(request, community_id):
         thumb = request.FILES.get('thumbnail')
         bg_image = request.FILES.get('background_image')
         cat_id = request.POST.get('category')
-        
+
         c.communitytitle = title
         c.discription = desc
-        
+
         if thumb:
             c.thumbnail = thumb
         if bg_image:
             c.background_image = bg_image
-            
+
         if cat_id:
             c.categoryid = category.objects.get(pk=cat_id)
-            
+
         is_paid = request.POST.get('is_paid') == 'on'
         price = request.POST.get('price')
-        
+
         c.is_paid = is_paid
         c.price = price if (is_paid and price) else 0
-            
+
         c.save()
         return redirect('group_members', community_id=community_id)
-        
+
     return render(request, 'edit-group.html', data)
 
 def delete_community(request, community_id):
@@ -1155,7 +1171,7 @@ def users_list(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     current_user = user.objects.get(pk=userid)
     all_users = user.objects.exclude(pk=userid)
 
@@ -1169,10 +1185,10 @@ def users_list(request):
         all_users = all_users.filter(cityid__stateid=search_state)
     if search_city:
         all_users = all_users.filter(cityid_id=search_city)
-    
+
     # Get IDs of users current user is following
     following_ids = follow.objects.filter(followerid=userid).values_list('userid_id', flat=True)
-    
+
     # Get IDs of users with pending follow requests from current user
     pending_request_ids = FollowRequest.objects.filter(sender_id=userid, status=0).values_list('receiver_id', flat=True)
 
@@ -1184,7 +1200,7 @@ def users_list(request):
     # Get communities where current user is admin or member (can invite others to these)
     my_communities = communitymember.objects.filter(userid=current_user, status=1).values_list('communityid', flat=True)
     comms_to_invite = community.objects.filter(pk__in=my_communities)
-    
+
     data = {
         'users': all_users,
         'following_ids': following_ids,
@@ -1202,14 +1218,14 @@ def toggle_follow(request, target_userid):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     u = user.objects.get(pk=userid)
     target_user = user.objects.get(pk=target_userid)
-    
+
     is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
-    
+
     existing_follow = follow.objects.filter(followerid=userid, userid=target_user).first()
-    
+
     if existing_follow:
         # Unfollow
         existing_follow.delete()
@@ -1243,16 +1259,16 @@ def toggle_follow(request, target_userid):
             f.save()
             if is_ajax:
                 return JsonResponse({'success': True, 'following': True, 'message': f'Following {target_user.username}!'})
-        
+
     return redirect(request.META.get('HTTP_REFERER', 'users_list'))
 
 def respond_follow_request(request, request_id, action):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     fr = get_object_or_404(FollowRequest, pk=request_id, receiver_id=userid, status=0)
-    
+
     if action == 'accept':
         fr.status = 1
         fr.save()
@@ -1261,25 +1277,25 @@ def respond_follow_request(request, request_id, action):
     elif action == 'decline':
         fr.status = 2
         fr.save()
-        
+
     return redirect('activity')
 
 def invite_user(request, target_userid):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
-    
+
     if request.method == "POST":
         community_id = request.POST.get('community_id')
         if community_id:
             target_user = user.objects.get(pk=target_userid)
             c = community.objects.get(pk=community_id)
-            
+
             # Check if user is already a member
             is_member = communitymember.objects.filter(communityid=c, userid=target_user, status=1).exists()
-            
+
             if is_member:
                 msg = f"{target_user.username} is already a member of {c.communitytitle}."
                 if is_ajax: return JsonResponse({'success': False, 'message': msg})
@@ -1289,8 +1305,8 @@ def invite_user(request, target_userid):
                 existing_invite = CommunityInvite.objects.filter(communityid=c, senderid=userid, receiverid=target_user, status=0).exists()
                 if not existing_invite:
                     inv = CommunityInvite.objects.create(
-                        communityid=c, 
-                        senderid=userid, 
+                        communityid=c,
+                        senderid=userid,
                         receiverid=target_user,
                         status=0
                     )
@@ -1306,7 +1322,7 @@ def invite_user(request, target_userid):
             msg = "Please select a community to invite this user."
             if is_ajax: return JsonResponse({'success': False, 'message': msg})
             messages.error(request, msg)
-            
+
     return redirect(request.META.get('HTTP_REFERER', 'users_list'))
 
 def invitations_list(request):
@@ -1316,10 +1332,10 @@ def respond_invite(request, inviteid, action):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     current_user = user.objects.get(pk=userid)
     inv = CommunityInvite.objects.filter(pk=inviteid, receiverid=current_user, status=0).first()
-    
+
     if inv:
         if action == 'accept':
             inv.status = 1
@@ -1334,63 +1350,63 @@ def respond_invite(request, inviteid, action):
         elif action == 'decline':
             inv.status = 2
             inv.save()
-            
+
     return redirect('activity')
 
 def user_profile(request, target_userid=None):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     if target_userid is None:
         target_userid = userid
-        
+
     user_profile = user.objects.get(pk=target_userid)
-    
+
     # Check if current user is following this user
     is_following = False
     if userid != target_userid:
         is_following = follow.objects.filter(followerid=userid, userid=user_profile).exists()
-        
+
     is_own_profile = (userid == target_userid)
-    
+
     # Fetch actual user objects for the lists
     follower_ids = follow.objects.filter(userid=user_profile).values_list('followerid', flat=True)
     follower_users = user.objects.filter(userid__in=follower_ids)
     followers_count = follower_users.count()
-    
+
     following_user_ids = follow.objects.filter(followerid=target_userid).values_list('userid', flat=True)
     following_users = user.objects.filter(userid__in=following_user_ids)
     following_count = following_users.count()
-    
+
     # Fetch user's posts with Privacy Consideration
     full_posts = post.objects.filter(userid=user_profile).order_by('-createddt')
     user_posts = filter_visible_posts(full_posts, userid)
-    
+
     # Check if we are restricted from seeing posts
     is_private_account = False
     if not is_own_profile and not is_following:
         if hasattr(user_profile, 'settings') and user_profile.settings.profile_visibility == 'private':
             is_private_account = True
             user_posts = post.objects.none() # Hide all posts
-    
+
     # Separate Buzz posts and Community posts
     buzz_posts = user_posts.filter(communityid__isnull=True)
     community_posts = user_posts.filter(communityid__isnull=False)
-    
+
     # Pre-calculate active likes for the session user across these posts
     user_likes = []
     if userid:
         user_likes = like.objects.filter(userid=userid, postid__in=user_posts).values_list('postid_id', flat=True)
-    
+
     # Fetch user's communities
     created_communities = list(community.objects.filter(userid=user_profile))
     joined_community_ids = communitymember.objects.filter(userid=user_profile, status=1).values_list('communityid', flat=True)
     joined_communities = list(community.objects.filter(pk__in=joined_community_ids))
-    
+
     # Merge and deduplicate just in case
     user_communities = list({c.communityid: c for c in (created_communities + joined_communities)}.values())
-        
+
     # Check for pending follow request
     has_pending_request = False
     if not is_own_profile and not is_following:
@@ -1418,7 +1434,7 @@ def edit_profile(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     u = user.objects.get(pk=userid)
     data = {
         "states": state.objects.all().order_by('statename'),
@@ -1426,44 +1442,44 @@ def edit_profile(request):
         "user_profile": u,
         "user_state_id": u.cityid.stateid.stateid if u.cityid else None,
     }
-    
+
     if request.method == "POST":
         u.username = request.POST.get('name')
         u.email = request.POST.get('email')
-        
+
         profile_img = request.FILES.get('fup')
         if profile_img:
             u.profile = profile_img
-            
+
         u.bio = request.POST.get('bio')
         u.gender = request.POST.get('gender')
-        
+
         dob = request.POST.get('dob')
         if dob:
             u.dob = dob
-            
+
         cityid = request.POST.get('city')
         if cityid:
             u.cityid = city.objects.get(pk=cityid)
-            
+
         u.save()
-        
+
         request.session['username'] = u.username
         return redirect('my_profile')
-        
+
     return render(request, 'edit-profile.html', data)
 
 def delete_profile(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     if request.method == "POST":
         u = user.objects.get(pk=userid)
         u.delete()
         request.session.flush()
         return redirect('signin')
-        
+
     return redirect('my_profile')
 
 
@@ -1656,7 +1672,7 @@ def community_detail(request, community_id):
     u = user.objects.get(pk=userid)
     member_obj = communitymember.objects.filter(communityid=c, userid=u, status=1).first()
     is_member = member_obj is not None
-    
+
     can_post = False
     post_request_status = 0
     if is_member:
@@ -1671,7 +1687,7 @@ def community_detail(request, community_id):
 
     # Fetch all approved members for the members modal
     community_members = communitymember.objects.filter(communityid=c, status=1).select_related('userid')
-    
+
     # Fetch specifically admins for the sidebar list
     admins = community_members.filter(role='admin')
 
@@ -1719,7 +1735,7 @@ def add_post(request, community_id):
             post_title = request.POST.get('title')
             description = request.POST.get('description')
             thumbnail = request.FILES.get('thumbnail')
-            
+
             p = post(
                 posttitle=post_title,
                 description=description,
@@ -1738,13 +1754,13 @@ def delete_post(request, community_id, post_id):
 
     c = community.objects.get(pk=community_id)
     p = post.objects.get(pk=post_id, communityid=c)
-    
+
     is_admin = _is_community_admin(userid, c)
-    
+
     # Only allow the post creator or an admin to delete it
     if p.userid.userid == int(userid) or is_admin:
         p.delete()
-        
+
     # Redirect logic:
     referer = request.META.get('HTTP_REFERER', '')
     if 'profile' in referer:
@@ -1760,7 +1776,7 @@ def edit_post(request, community_id, post_id):
 
     c = community.objects.get(pk=community_id)
     p = post.objects.get(pk=post_id, communityid=c)
-    
+
     # Only allow the post creator to edit it
     if p.userid.userid != int(userid):
         return redirect('community_detail', community_id=community_id)
@@ -1779,51 +1795,51 @@ def request_post_permission(request, community_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     c = get_object_or_404(community, pk=community_id)
     u = get_object_or_404(user, pk=userid)
-    
+
     # Get the member record
     member_record = communitymember.objects.filter(communityid=c, userid=u, status=1).first()
     if member_record and not member_record.can_post:
         # Mark as pending request
         member_record.post_request_status = 1
         member_record.save()
-        
+
     return redirect('community_detail', community_id=community_id)
 
 def approve_post_permission(request, community_id, member_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     c = get_object_or_404(community, pk=community_id)
     is_admin = _is_community_admin(userid, c)
-    
+
     if is_admin:
         m = get_object_or_404(communitymember, pk=member_id)
         # Approve the request and grant permission
         m.post_request_status = 2
         m.can_post = True
         m.save()
-        
+
     return redirect('group_members', community_id=community_id)
 
 def reject_post_permission(request, community_id, member_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     c = get_object_or_404(community, pk=community_id)
     is_admin = _is_community_admin(userid, c)
-    
+
     if is_admin:
         m = get_object_or_404(communitymember, pk=member_id)
         # Reject the request
         m.post_request_status = 0
         m.can_post = False
         m.save()
-        
+
     return redirect('group_members', community_id=community_id)
 
 
@@ -1833,19 +1849,19 @@ def add_comment(request, post_id):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'error': 'Not logged in'}, status=403)
         return redirect('signin')
-        
+
     if request.method == 'POST':
         p = post.objects.get(pk=post_id)
         u = user.objects.get(pk=userid)
         c_text = request.POST.get('comment')
-        
+
         c = comment.objects.create(
             comment=c_text,
             postid=p,
             userid=u
         )
         c.save()
-        
+
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({
                 'success': True,
@@ -1856,10 +1872,10 @@ def add_comment(request, post_id):
                 'profile_url': u.profile.url if u.profile else '/static/assets/images/user/1.jpg',
                 'created_at': 'Just now'
             })
-            
+
         referer = request.META.get('HTTP_REFERER', 'home')
         return redirect(f"{referer}#post-{post_id}")
-        
+
     return redirect('group')
 
 def delete_comment(request, comment_id):
@@ -1868,12 +1884,12 @@ def delete_comment(request, comment_id):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'error': 'Not logged in'}, status=403)
         return redirect('signin')
-    
+
     c = get_object_or_404(comment, pk=comment_id)
     p = c.postid
     can_delete = False
     uid = int(userid)
-    
+
     if uid == c.userid.userid:
         can_delete = True
     elif uid == p.userid.userid:
@@ -1882,7 +1898,7 @@ def delete_comment(request, comment_id):
         is_admin = communitymember.objects.filter(communityid=p.communityid, userid_id=uid, role='admin').exists()
         if is_admin:
             can_delete = True
-            
+
     if can_delete:
         c.delete()
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
@@ -1892,7 +1908,7 @@ def delete_comment(request, comment_id):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'error': 'Permission denied'}, status=403)
         messages.error(request, "You don't have permission to delete this comment.")
-        
+
     referer = request.META.get('HTTP_REFERER', 'home')
     return redirect(referer)
 
@@ -1902,14 +1918,14 @@ def edit_comment(request, comment_id):
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'error': 'Not logged in'}, status=403)
         return redirect('signin')
-    
+
     c = get_object_or_404(comment, pk=comment_id)
     if int(userid) != c.userid.userid:
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({'success': False, 'error': 'Permission denied'}, status=403)
         messages.error(request, "You can only edit your own comments.")
         return redirect('home')
-        
+
     if request.method == 'POST':
         new_text = request.POST.get('comment')
         if new_text:
@@ -1918,7 +1934,7 @@ def edit_comment(request, comment_id):
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'success': True, 'new_text': new_text})
             messages.success(request, "Comment updated.")
-        
+
     referer = request.META.get('HTTP_REFERER', 'home')
     return redirect(referer)
 
@@ -1928,12 +1944,12 @@ def toggle_like(request, post_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     p = post.objects.get(pk=post_id)
     u = user.objects.get(pk=userid)
-    
+
     existing_like = like.objects.filter(postid=p, userid=u).first()
-    
+
     if existing_like:
         existing_like.delete()
         liked = False
@@ -1941,15 +1957,15 @@ def toggle_like(request, post_id):
         l = like.objects.create(postid=p, userid=u)
         l.save()
         liked = True
-        
+
     like_count = p.like_set.count()
-    
+
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return JsonResponse({
             'liked': liked,
             'like_count': like_count
         })
-        
+
     referer = request.META.get('HTTP_REFERER', 'home')
     return redirect(f"{referer}#post-{post_id}")
 
@@ -1957,17 +1973,17 @@ def get_share_targets(request):
     userid = request.session.get('userid')
     if not userid:
         return JsonResponse({'success': False, 'error': 'Not logged in'}, status=403)
-        
+
     u = user.objects.get(pk=userid)
-    
+
     # People I follow
     following = follow.objects.filter(followerid=userid).values_list('userid_id', flat=True)
     # People following me
     followers = follow.objects.filter(userid=u).values_list('followerid', flat=True)
-    
+
     network_ids = set(list(following) + list(followers))
     network_users = user.objects.filter(pk__in=network_ids).exclude(pk=userid)
-    
+
     targets = []
     for target in network_users:
         targets.append({
@@ -1975,7 +1991,7 @@ def get_share_targets(request):
             'username': target.username,
             'profile_url': target.profile.url if target.profile else '/static/assets/images/user/1.jpg'
         })
-        
+
     return JsonResponse({'success': True, 'targets': targets})
 
 @csrf_exempt
@@ -1983,16 +1999,16 @@ def share_post_to_user(request, post_id):
     userid = request.session.get('userid')
     if not userid:
         return JsonResponse({'success': False, 'error': 'Not logged in'}, status=403)
-        
+
     if request.method == 'POST':
         import json
         try:
             data = json.loads(request.body)
             receiver_id = data.get('receiverId')
-            
+
             p = post.objects.get(pk=post_id)
             u = user.objects.get(pk=userid)
-            
+
             # Create a chat message
             # Dynamically determine the correct link based on whether it's a community post or a buzz post
             if p.communityid:
@@ -2001,7 +2017,7 @@ def share_post_to_user(request, post_id):
                 post_link = f"http://{request.get_host()}/buzz/#post-{post_id}"
 
             msg_content = f"Hey! Check out this post: {p.posttitle}\n\nView post here: {post_link}"
-            
+
             c = chat.objects.create(
                 senderid=int(userid),
                 receiverid=int(receiver_id),
@@ -2010,7 +2026,7 @@ def share_post_to_user(request, post_id):
                 shared_post=p
             )
             c.save()
-            
+
             return JsonResponse({'success': True})
         except Exception as e:
             return JsonResponse({'success': False, 'error': str(e)}, status=500)
@@ -2025,11 +2041,11 @@ def community_chat(request, community_id):
 
     c = community.objects.get(pk=community_id)
     u = user.objects.get(pk=userid)
-    
+
     # Clear chat notifications for this user
     u.last_checked_chats = timezone.now()
     u.save()
-    
+
     is_admin = _is_community_admin(userid, c)
     is_member = communitymember.objects.filter(communityid=c, userid=u, status=1).exists()
 
@@ -2037,7 +2053,7 @@ def community_chat(request, community_id):
         return redirect('community_detail', community_id=community_id)
 
     messages = communityMessage.objects.filter(communityid=c).order_by('senddt')
-    
+
     # Enrich messages with sender info
     valid_messages = []
     for msg in messages:
@@ -2071,7 +2087,7 @@ def send_community_message(request, community_id):
     if request.method == 'POST':
         msg_text = request.POST.get('message', '').strip()
         msg_image = request.FILES.get('image')
-        
+
         if msg_text or msg_image:
             cm = communityMessage.objects.create(
                 senderid=userid,
@@ -2090,10 +2106,10 @@ def chats_list(request):
         return redirect('signin')
 
     u = user.objects.get(pk=userid)
-    
+
     # Target user to chat with
     target_userid = request.GET.get('u')
-    
+
     # Clear notification count for private chat ONLY when viewing that specific user's chat
     if target_userid:
         chat.objects.filter(
@@ -2103,14 +2119,14 @@ def chats_list(request):
         ).update(status=1)
     else:
         # If just staying on the general chats page (the sidebar), we could optionally
-        # update last_checked_chats to clear any global/community badges, 
+        # update last_checked_chats to clear any global/community badges,
         # but let's keep it minimal for now to satisfy the "granular" request.
         u.last_checked_chats = timezone.now()
         u.save()
-    
+
     from django.db.models import Q
     from datetime import datetime, timezone as dt_timezone
-    
+
     # Handle sending a new message from the chat interface
     if request.method == 'POST' and target_userid:
         msg_text = request.POST.get('message', '').strip()
@@ -2138,14 +2154,14 @@ def chats_list(request):
     # This allows discovering users to start a new chat with.
     following_ids = follow.objects.filter(followerid=userid).values_list('userid_id', flat=True)
     follower_ids = follow.objects.filter(userid=u).values_list('followerid', flat=True)
-    
+
     # Combined set of ALL potential chat users (chatted or in network)
     all_potential_ids = chatted_user_ids | set(following_ids) | set(follower_ids)
 
     # 3. BUILD CONTACT LIST
     search_query = request.GET.get('search', '').strip()
     chatted_users_list = []
-    
+
     if search_query:
         # Search ALL users in the system (limiting to 20 for performance)
         # Exclude self and prioritize those in social network or existing chats if needed
@@ -2166,17 +2182,17 @@ def chats_list(request):
                 (Q(senderid=userid) & Q(receiverid=uid)) |
                 (Q(senderid=uid) & Q(receiverid=userid))
             ).order_by('-senddt').first()
-            
+
             # Count unread messages from this specific user
             unread_count = chat.objects.filter(senderid=uid, receiverid=userid, status=0).count()
-            
+
             chatted_users_list.append({
                 'user': c_user,
                 'last_msg': last_msg,
                 'unread_count': unread_count,
                 'sort_date': last_msg.senddt if last_msg else timezone.make_aware(datetime(1970, 1, 1))
             })
-    
+
     # Sort contacts: Most recent messages first, others at the end
     chatted_users_list.sort(key=lambda x: x['sort_date'], reverse=True)
 
@@ -2198,7 +2214,7 @@ def chats_list(request):
     from datetime import timedelta
     now_dt = timezone.now()
     yesterday_dt = now_dt - timedelta(days=1)
-    
+
     # Simplified emoji detection regex
     emoji_pattern = re.compile(r'^(\s*)[\U0001f300-\U0001faff\U00002600-\U000027ff\U00002b50-\U00002b55\U0000231a-\U000023f3\U0001f000-\U0001fbff]+(\s*)$')
 
@@ -2206,7 +2222,7 @@ def chats_list(request):
         if msg.receiverid == userid and msg.status == 0:
             msg.status = 1
             msg.save()
-            
+
         stripped_msg = msg.message.strip()
         if emoji_pattern.match(stripped_msg) and len(stripped_msg) <= 12:
             msg.is_emoji_only = True
@@ -2227,18 +2243,18 @@ def chats_list(request):
         return render(request, 'chats_sidebar_items.html', data)
 
     return render(request, 'chats_list.html', data)
-    
+
 def delete_chat(request, chat_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     msg = chat.objects.filter(pk=chat_id, senderid=userid).first()
     target_u = None
     if msg:
         target_u = msg.receiverid
         msg.delete()
-        
+
     if target_u:
         return redirect(f"/chats/?u={target_u}")
     return redirect('chats')
@@ -2247,7 +2263,7 @@ def edit_chat(request, chat_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     if request.method == 'POST':
         msg_text = request.POST.get('message', '').strip()
         if msg_text:
@@ -2257,7 +2273,7 @@ def edit_chat(request, chat_id):
                 msg.save()
                 target_u = msg.receiverid
                 return redirect(f"/chats/?u={target_u}")
-                
+
     return redirect('chats')
 
 
@@ -2267,34 +2283,34 @@ def activity(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     u = user.objects.get(pk=userid)
     u.last_checked_activity = timezone.now()
     u.last_checked_invites = timezone.now()
     u.save()
-    
+
     # Get all posts created by the user
     user_posts = post.objects.filter(userid=u)
-    
+
     # 1. Get likes on the user's posts (excluding their own likes)
     likes = like.objects.filter(postid__in=user_posts).exclude(userid=u)
-    
+
     # 2. Get comments on the user's posts (excluding their own comments)
     comments = comment.objects.filter(postid__in=user_posts).exclude(userid=u)
-    
+
     # 3. Get follows where the user was followed
     # In follow model: followerid is the person who clicked follow, userid is the person being followed
     follows = follow.objects.filter(userid=u)
-    
+
     # 4. Get pending follow requests for the user
     follow_requests = FollowRequest.objects.filter(receiver=u, status=0)
-    
+
     # 5. Get pending community invitations for the user
     community_invites = CommunityInvite.objects.filter(receiverid=u, status=0)
-    
+
     # Create a unified activity list
     activities = []
-    
+
     for fr in follow_requests:
         activities.append({
             'type': 'follow_request',
@@ -2318,10 +2334,10 @@ def activity(request):
             'type': 'like',
             'user': l.userid,
             'post': l.postid,
-            'date': getattr(l, 'createddt', None), 
+            'date': getattr(l, 'createddt', None),
             'id': l.likeid
         })
-        
+
     for c in comments:
         activities.append({
             'type': 'comment',
@@ -2331,7 +2347,7 @@ def activity(request):
             'date': c.createddt,
             'id': c.commentid
         })
-        
+
     for f in follows:
         follower = user.objects.filter(pk=f.followerid).first()
         activities.append({
@@ -2347,7 +2363,7 @@ def activity(request):
         'current_user': u,
         'activities': activities
     }
-    
+
     return render(request, 'activity.html', data)
 
 @csrf_exempt
@@ -2357,9 +2373,9 @@ def delete_story(request):
             data = json.loads(request.body)
             story_id = data.get('story_id')
             userid = request.session.get('userid')
-            
+
             print(f"Attempting to delete story {story_id} for user {userid}")
-            
+
             # Using specific field name storyid just in case
             s = get_object_or_404(story, storyid=story_id, userid_id=userid)
             s.delete()
@@ -2409,27 +2425,27 @@ def edit_blog(request, blog_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     blog_obj = get_object_or_404(blog, pk=blog_id)
-    
+
     # Ensure only author can edit
     if blog_obj.author.userid != int(userid):
         return redirect('blog_detail', blog_id=blog_id)
-        
+
     if request.method == 'POST':
         blog_obj.title = request.POST.get('title')
         blog_obj.description = request.POST.get('description')
         category_id = request.POST.get('category')
         image = request.FILES.get('image')
-        
+
         if category_id:
             blog_obj.categoryid = category.objects.get(pk=category_id)
         if image:
             blog_obj.image = image
-            
+
         blog_obj.save()
         return redirect('blog_detail', blog_id=blog_id)
-        
+
     categories = category.objects.all()
     return render(request, 'edit_blog.html', {'blog': blog_obj, 'categories': categories})
 
@@ -2437,13 +2453,13 @@ def delete_blog(request, blog_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     blog_obj = get_object_or_404(blog, pk=blog_id)
-    
+
     # Ensure only author can delete
     if blog_obj.author.userid == int(userid):
         blog_obj.delete()
-        
+
     return redirect('blog_list')
 
 
@@ -2452,13 +2468,13 @@ def contact_us(request):
     u = None
     if userid:
         u = user.objects.get(pk=userid)
-    
+
     if request.method == "POST":
         name = request.POST.get('name')
         email = request.POST.get('email')
         subject = request.POST.get('subject')
         message = request.POST.get('message')
-        
+
         if name and email and message:
             ContactMessage.objects.create(
                 name=name,
@@ -2477,26 +2493,26 @@ def settings_view(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     u = user.objects.get(pk=userid)
     settings, created = UserSettings.objects.get_or_create(user=u)
 
     if request.method == 'POST':
         action = request.POST.get('action')
-        
+
         # Handle AJAX Requests
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.content_type == 'application/json':
             try:
                 data = json.loads(request.body)
                 action = data.get('action')
-                
+
                 if action == 'update_appearance':
                     settings.dark_mode = data.get('dark_mode', settings.dark_mode)
                     settings.theme_color = data.get('theme_color', settings.theme_color)
                     settings.font_size = data.get('font_size', settings.font_size)
                     settings.save()
                     return JsonResponse({'success': True, 'msg': 'Appearance settings saved.'})
-                
+
                 elif action == 'update_notifications':
                     settings.email_notifications = data.get('email_notifications', settings.email_notifications)
                     settings.push_notifications = data.get('push_notifications', settings.push_notifications)
@@ -2505,15 +2521,15 @@ def settings_view(request):
                     settings.notification_frequency = data.get('notification_frequency', settings.notification_frequency)
                     settings.save()
                     return JsonResponse({'success': True, 'msg': 'Notification preferences saved.'})
-                
+
                 elif action == 'update_privacy':
                     settings.profile_visibility = data.get('profile_visibility', settings.profile_visibility)
                     settings.data_usage_consent = data.get('data_usage_consent', settings.data_usage_consent)
 
                     settings.save()
                     return JsonResponse({'success': True, 'msg': 'Privacy settings updated.'})
-                
-                    
+
+
                 elif action == 'update_regional':
                     settings.language = data.get('language', settings.language)
                     settings.currency_format = data.get('currency_format', settings.currency_format)
@@ -2528,35 +2544,35 @@ def settings_view(request):
         if action == 'update_profile':
             u.username = request.POST.get('name', u.username)
             u.email = request.POST.get('email', u.email)
-            
+
             phone = request.POST.get('phone', u.phone)
             if phone and len(phone) != 10:
                 messages.error(request, "Phone number must be exactly 10 digits.")
                 return redirect('settings')
             u.phone = phone
-            
+
             u.bio = request.POST.get('bio', u.bio)
             u.gender = request.POST.get('gender', u.gender)
             u.dob = request.POST.get('dob', u.dob)
-            
+
             city_id = request.POST.get('city')
             if city_id:
                 try:
                     u.cityid = city.objects.get(pk=city_id)
                 except city.DoesNotExist:
                     pass
-            
+
             if 'profile_pic' in request.FILES:
                 u.profile = request.FILES['profile_pic']
-                
+
             u.save()
             messages.success(request, "Profile updated successfully.")
             return redirect('settings')
-            
+
         elif action == 'change_password':
             current_pass = request.POST.get('current_password')
             new_pass = request.POST.get('new_password')
-            
+
             pw_error = password_error(new_pass or '')
             if not verify_password(current_pass, u.password):
                 messages.error(request, "Current password is incorrect.")
@@ -2570,9 +2586,9 @@ def settings_view(request):
 
     states_list = state.objects.all().order_by('statename')
     user_state_id = u.cityid.stateid.stateid if u.cityid else None
-    
+
     return render(request, 'settings.html', {
-        'current_user': u, 
+        'current_user': u,
         'settings': settings,
         'states': states_list,
         'user_state_id': user_state_id
@@ -2583,7 +2599,7 @@ def settings_view(request):
 def meetup_list(request):
     """Public page — all users (even non-logged-in) can see upcoming meetups."""
     from django.utils import timezone as tz
-    
+
     delete_expired_meetups()
 
     upcoming = meetup.objects.filter(meeting_date__gte=tz.now()).order_by('meeting_date')
@@ -2652,11 +2668,11 @@ def create_meetup(request, community_id):
         from django.utils.dateparse import parse_datetime
         meeting_date = parse_datetime(f"{meetup_date}T{start_time}")
         meeting_end_date = parse_datetime(f"{meetup_date}T{end_time}")
-        
+
         if meeting_date:
             if timezone.is_naive(meeting_date):
                 meeting_date = timezone.make_aware(meeting_date)
-            
+
             if meeting_date < timezone.now():
                 data = {
                     'community': c,
@@ -2668,7 +2684,7 @@ def create_meetup(request, community_id):
         if meeting_end_date:
             if timezone.is_naive(meeting_end_date):
                 meeting_end_date = timezone.make_aware(meeting_end_date)
-            
+
             if meeting_end_date <= meeting_date:
                 data = {
                     'community': c,
@@ -2697,7 +2713,7 @@ def create_meetup(request, community_id):
             formatted_date = dt.strftime("%B %d, %Y at %I:%M %p")
         except:
             formatted_date = meeting_date
-            
+
         type_str = dict(MEETUP_TYPES).get(meetup_type, meetup_type)
         msg_text = f"📢 New Meetup Scheduled: {title}\nDate: {formatted_date}\nType: {type_str}"
         communityMessage.objects.create(
@@ -2761,7 +2777,7 @@ def join_meetup_rsvp(request, meetup_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     m = get_object_or_404(meetup, pk=meetup_id)
     u = get_object_or_404(user, pk=userid)
 
@@ -2788,12 +2804,12 @@ def join_meeting(request, meetup_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     m = get_object_or_404(meetup, pk=meetup_id)
     u = get_object_or_404(user, pk=userid)
-    
+
     # Users can join instantly without any time restrictions or waiting room.
-        
+
     data = {
         'meetup': m,
         'current_user': u,
@@ -2805,9 +2821,9 @@ def delete_meetup(request, meetup_id):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-        
+
     m = get_object_or_404(meetup, pk=meetup_id)
-    
+
     # Only allow creator or community admins to delete
     is_admin = _is_community_admin(userid, m.communityid)
     if is_admin or m.created_by.userid == userid:
@@ -2831,7 +2847,7 @@ def calendar_view(request):
     # Show active and future meetups on the calendar (garbage collected automatically)
     meetups = meetup.objects.all()
     events = []
-    
+
     for m in meetups:
         events.append({
             'title': m.title,
@@ -2848,44 +2864,44 @@ def calendar_view(request):
                 'time_str': localtime(m.meeting_date).strftime("%I:%M %p"),
             }
         })
-    
+
     data = {
         'meetups_json': json.dumps(events)
     }
-    
+
     return render(request, 'calendar.html', data)
 def unified_add_post(request):
     userid = request.session.get('userid')
     if not userid:
         return redirect('signin')
-    
+
     u = user.objects.get(pk=userid)
-    
+
     # Fetch communities where user can post
     # Can post if: admin OR (member AND can_post=True)
     my_communities = communitymember.objects.filter(
-        userid=u, 
+        userid=u,
         status=1
     ).filter(
         Q(role='admin') | Q(can_post=True)
     ).select_related('communityid')
-    
+
     context = {
         'communities': [cm.communityid for cm in my_communities],
         'current_user': u
     }
-    
+
     if request.method == 'POST':
         title = request.POST.get('title')
         description = request.POST.get('description')
         thumbnail = request.FILES.get('thumbnail')
         post_type = request.POST.get('post_type') # 'buzz' or 'community'
         community_id = request.POST.get('community_id')
-        
+
         c = None
         if post_type == 'community' and community_id:
             c = community.objects.get(pk=community_id)
-            
+
         p = post.objects.create(
             posttitle=title,
             description=description,
@@ -2895,10 +2911,10 @@ def unified_add_post(request):
             isapproved=True # Auto-approve for unified page for simplicity
         )
         p.save()
-        
+
         if c:
             return redirect('community_detail', community_id=c.pk)
         else:
             return redirect('buzz')
-            
+
     return render(request, 'add_post.html', context)

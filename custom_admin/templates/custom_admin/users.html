@@ -88,6 +88,11 @@
         color: var(--success-color);
         border: 1px solid rgba(16, 185, 129, 0.2);
     }
+    .status-badge.suspended {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
 
     .action-btn {
         padding: 0.5rem;
@@ -153,13 +158,36 @@
                         <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ user.cityid.stateid.statename }}</div>
                     </td>
                     <td>{{ user.registrationdt|date:"M d, Y" }}</td>
-                    <td><span class="status-badge">Active</span></td>
-                    <td>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <a href="{% url 'admin:user_user_change' user.userid %}" class="action-btn" title="View Details"><i class="fa-solid fa-eye"></i></a>
-                            <a href="{% url 'admin:user_user_delete' user.userid %}" class="action-btn delete" title="Suspend"><i class="fa-solid fa-ban"></i></a>
-                        </div>
-                    </td>
+<td>
+    {% if user.is_suspended %}
+        <span class="status-badge suspended">Suspended</span>
+    {% else %}
+        <span class="status-badge">Active</span>
+    {% endif %}
+</td>
+                   <td>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <a href="{% url 'admin:user_user_change' user.userid %}" class="action-btn" title="View Details">
+            <i class="fa-solid fa-eye"></i>
+        </a>
+
+        <form method="POST" action="{% url 'custom_admin:change_user_suspension' user.userid %}">
+            {% csrf_token %}
+
+            {% if user.is_suspended %}
+                <input type="hidden" name="action" value="reactivate">
+                <button type="submit" class="action-btn" title="Reactivate User">
+                    <i class="fa-solid fa-user-check"></i>
+                </button>
+            {% else %}
+                <input type="hidden" name="action" value="suspend">
+                <button type="submit" class="action-btn delete" title="Suspend User">
+                    <i class="fa-solid fa-ban"></i>
+                </button>
+            {% endif %}
+        </form>
+    </div>
+</td>
                 </tr>
                 {% empty %}
                 <tr>

@@ -25,3 +25,5 @@ staticfiles/
 *.njsproj
 *.sln
 *.sw?
+db_before_0037_backup.sqlite3
+opencode.jsonc
