@@ -1,0 +1,227 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Support Messages | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .support-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .support-summary-item {
+        padding: 14px 20px;
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 8px;
+        min-width: 130px;
+    }
+
+    .support-summary-item strong {
+        display: block;
+        font-size: 22px;
+        margin-top: 5px;
+    }
+
+    .support-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .support-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .support-table th,
+    .support-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color, #ddd);
+        vertical-align: middle;
+    }
+
+    .support-table th {
+        font-weight: 600;
+    }
+
+    .support-badge {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-new {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-progress {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-resolved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-read {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-unread {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .support-search {
+        max-width: 320px;
+        width: 100%;
+        padding: 9px 12px;
+        margin-bottom: 15px;
+    }
+
+    .support-view-link {
+        font-weight: 600;
+    }
+
+    .support-snippet {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h1>Support Messages</h1>
+
+<p>
+    Manage contact inquiries, respond to users, and track support status.
+</p>
+
+<div class="support-summary">
+    <div class="support-summary-item">
+        New
+        <strong>{{ support_new_count }}</strong>
+    </div>
+
+    <div class="support-summary-item">
+        In Progress
+        <strong>{{ support_in_progress_count }}</strong>
+    </div>
+
+    <div class="support-summary-item">
+        Resolved
+        <strong>{{ support_resolved_count }}</strong>
+    </div>
+</div>
+
+<input
+    type="search"
+    id="supportSearch"
+    class="support-search"
+    placeholder="Search sender, email, subject..."
+    aria-label="Search support messages"
+>
+
+<div class="support-table-wrapper">
+    <table class="support-table">
+        <thead>
+            <tr>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Received</th>
+                <th>Read Status</th>
+                <th>Support Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="supportTableBody">
+            {% for msg in messages %}
+            <tr>
+                <td>
+                    <strong>{{ msg.name }}</strong><br>
+                    <small>{{ msg.email }}</small>
+                </td>
+
+                <td>{{ msg.subject }}</td>
+
+                <td>
+                    <div class="support-snippet">
+                        {{ msg.message }}
+                    </div>
+                </td>
+
+                <td>{{ msg.created_at|date:"M d, Y" }}</td>
+
+                <td>
+                    {% if msg.is_read %}
+                        <span class="support-badge badge-read">Read</span>
+                    {% else %}
+                        <span class="support-badge badge-unread">Unread</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if msg.status == "new" %}
+                        <span class="support-badge badge-new">New</span>
+                    {% elif msg.status == "in_progress" %}
+                        <span class="support-badge badge-progress">In Progress</span>
+                    {% else %}
+                        <span class="support-badge badge-resolved">Resolved</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a
+                        class="support-view-link"
+                        href="{% url 'super_admin_django:support_message_detail' msg.id %}"
+                    >
+                        View Details
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    No support messages found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.getElementById('supportSearch').addEventListener(
+        'input',
+        function () {
+            const query = this.value.toLowerCase();
+
+            document.querySelectorAll('#supportTableBody tr').forEach(
+                function (row) {
+                    row.style.display =
+                        row.innerText.toLowerCase().includes(query)
+                        ? ''
+                        : 'none';
+                }
+            );
+        }
+    );
+</script>
+
+{% endblock %}

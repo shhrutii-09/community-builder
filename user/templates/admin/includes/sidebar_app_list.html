@@ -1,0 +1,142 @@
+
+{% load i18n %}
+
+{% if app_list %}
+
+    <!-- 1. Platform Administration -->
+    <div class="app-platform-administration module">
+        <table>
+            <caption><span class="section">Platform Administration</span></caption>
+            <tr class="model-custom-admins{% if '/admin/custom-admins/' in request.path %} current-model{% endif %}">
+                <th scope="row">
+                    <a href="{% url 'super_admin_django:custom_admins' %}"
+                       {% if '/admin/custom-admins/' in request.path %}aria-current="page"{% endif %}>
+                        Custom Admins
+                    </a>
+                </th>
+            </tr>
+            <tr class="model-roles-permissions{% if '/admin/roles-permissions/' in request.path %} current-model{% endif %}">
+                <th scope="row">
+                    <a href="{% url 'super_admin_django:roles_permissions' %}"
+                       {% if '/admin/roles-permissions/' in request.path %}aria-current="page"{% endif %}>
+                        Roles &amp; Permissions
+                    </a>
+                </th>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 2. User Management -->
+    <div class="app-user-management module">
+        <table>
+            <caption><span class="section">User Management</span></caption>
+            {% for app in app_list %}
+                {% if app.app_label == 'user' %}
+                    {% for model in app.models %}
+                        {% if model.object_name|lower == 'user' %}
+                            <tr class="model-user{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                <th scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                                </th>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- 3. Community Management -->
+    <div class="app-community-management module">
+        <table>
+            <caption><span class="section">Community Management</span></caption>
+            {% for app in app_list %}
+                {% if app.app_label == 'user' %}
+                    {% for model in app.models %}
+                        {% if model.object_name|lower == 'community' or model.object_name|lower == 'communitymember' %}
+                            <tr class="model-{{ model.object_name|lower }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                <th scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                                </th>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- 4. Content Management -->
+    <div class="app-content-management module">
+        <table>
+            <caption><span class="section">Content Management</span></caption>
+            {% for app in app_list %}
+                {% if app.app_label == 'user' %}
+                    {% for model in app.models %}
+                        {% if model.object_name|lower == 'blog' or model.object_name|lower == 'category' or model.object_name|lower == 'post' or model.object_name|lower == 'comment' %}
+                            <tr class="model-{{ model.object_name|lower }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                <th scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                                </th>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+
+        <!-- 5. Events & Support -->
+    <div class="app-events-support module">
+        <table>
+            <caption><span class="section">Events &amp; Support</span></caption>
+
+            {% for app in app_list %}
+                {% if app.app_label == 'user' %}
+                    {% for model in app.models %}
+                        {% if model.object_name|lower == 'meetup' %}
+                            <tr class="model-meetup{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                <th scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                                </th>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+
+            <tr class="model-support{% if '/admin/support/' in request.path %} current-model{% endif %}">
+                <th scope="row">
+                    <a href="{% url 'super_admin_django:support_messages' %}"
+                       {% if '/admin/support/' in request.path %}aria-current="page"{% endif %}>
+                        Support
+                    </a>
+                </th>
+            </tr>
+        </table>
+    </div>
+
+    
+    <!-- 6. Location Management -->
+    <div class="app-location-management module">
+        <table>
+            <caption><span class="section">Location Management</span></caption>
+            {% for app in app_list %}
+                {% if app.app_label == 'user' %}
+                    {% for model in app.models %}
+                        {% if model.object_name|lower == 'city' or model.object_name|lower == 'state' %}
+                            <tr class="model-{{ model.object_name|lower }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+                                <th scope="row">
+                                    <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                                </th>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+
+{% else %}
+    <p>{% translate "You don’t have permission to view or edit anything." %}</p>
+{% endif %}

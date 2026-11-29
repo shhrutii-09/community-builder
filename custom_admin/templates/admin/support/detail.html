@@ -1,0 +1,295 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Support Message Details | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .support-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 20px;
+    }
+
+    .support-card {
+        background: var(--body-bg, #fff);
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .support-card h2 {
+        margin-top: 0;
+        font-size: 17px;
+    }
+
+    .support-meta {
+        color: var(--body-quiet-color, #666);
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .support-message-body {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.7;
+    }
+
+    .support-field {
+        margin-bottom: 16px;
+    }
+
+    .support-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .support-field textarea,
+    .support-field select {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+    }
+
+    .support-button {
+        display: inline-block;
+        padding: 9px 15px;
+        border: 0;
+        border-radius: 5px;
+        background: var(--button-bg, #417690);
+        color: white !important;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .support-button:hover {
+        opacity: .9;
+    }
+
+    .support-button-secondary {
+        background: #64748b;
+    }
+
+    .support-button-gmail {
+        background: #b45309;
+    }
+
+    .support-history-item {
+        border-left: 3px solid var(--link-fg, #417690);
+        padding: 10px 14px;
+        margin: 14px 0;
+        background: var(--darkened-bg, #f8f8f8);
+        border-radius: 0 6px 6px 0;
+    }
+
+    .support-history-meta {
+        font-size: 12px;
+        color: var(--body-quiet-color, #666);
+        margin-bottom: 8px;
+    }
+
+    .support-history-body {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .support-alert {
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        background: var(--darkened-bg, #f5f5f5);
+    }
+
+    @media (max-width: 850px) {
+        .support-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h1>Support Message Details</h1>
+
+<p>
+    <a href="{% url 'super_admin_django:support_messages' %}">
+        &larr; Back to Support Messages
+    </a>
+</p>
+
+{% if messages %}
+    {% for item in messages %}
+        <div class="support-alert">
+            {{ item }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="support-layout">
+
+    <div>
+        <section class="support-card">
+            <h2>{{ message.subject }}</h2>
+
+            <div class="support-meta">
+                From: <strong>{{ message.name }}</strong>
+                ({{ message.email }})
+                <br>
+                Received: {{ message.created_at|date:"M d, Y - H:i" }}
+            </div>
+
+            <h3>Original Message</h3>
+
+            <div class="support-message-body">{{ message.message }}</div>
+        </section>
+
+        <section class="support-card">
+            <h2>Reply History</h2>
+
+            {% for reply in replies %}
+                <div class="support-history-item">
+                    <div class="support-history-meta">
+                        <strong>{{ reply.get_channel_display }}</strong>
+                        ·
+                        {{ reply.created_at|date:"M d, Y - H:i" }}
+                        ·
+                        {% if reply.admin %}
+                            {{ reply.admin.username }}
+                        {% else %}
+                            Admin account unavailable
+                        {% endif %}
+                    </div>
+
+                    {% if reply.body %}
+                        <div class="support-history-body">{{ reply.body }}</div>
+                    {% else %}
+                        <em>Reply was handled through Gmail. Message content was not recorded in UniVo.</em>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>No replies have been recorded for this inquiry yet.</p>
+            {% endfor %}
+        </section>
+    </div>
+
+    <div>
+        <section class="support-card">
+            <h2>Support Status</h2>
+
+            <p>
+                Current status: <strong>{{ message.get_status_display }}</strong>
+            </p>
+
+            {% if can_resolve %}
+                <form
+                    method="post"
+                    action="{% url 'super_admin_django:support_status_change' message.id %}"
+                >
+                    {% csrf_token %}
+
+                    <div class="support-field">
+                        <label for="support-status">Change status</label>
+
+                        <select id="support-status" name="status" required>
+                            {% for value, label in status_choices %}
+                                <option
+                                    value="{{ value }}"
+                                    {% if message.status == value %}selected{% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="support-button">
+                        Update Status
+                    </button>
+                </form>
+            {% else %}
+                <p>You do not have permission to change support status.</p>
+            {% endif %}
+        </section>
+
+        {% if can_reply %}
+            <section class="support-card">
+                <h2>Reply from UniVo</h2>
+
+                <form
+                    method="post"
+                    action="{% url 'super_admin_django:support_dashboard_reply' message.id %}"
+                >
+                    {% csrf_token %}
+
+                    <div class="support-field">
+                        <label for="reply-body">Your reply</label>
+
+                        <textarea
+                            id="reply-body"
+                            name="reply_body"
+                            rows="7"
+                            required
+                            placeholder="Write your response to the user..."
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="support-button">
+                        Send Reply
+                    </button>
+                </form>
+            </section>
+
+            <section class="support-card">
+                <h2>Reply through Gmail</h2>
+
+                <p>
+                    Open Gmail to reply manually. After sending the email,
+                    return here and confirm that it was sent.
+                </p>
+
+                <p>
+                    <a
+                        href="{{ gmail_compose_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="support-button support-button-gmail"
+                    >
+                        Open Gmail Compose
+                    </a>
+                </p>
+
+                <form
+                    method="post"
+                    action="{% url 'super_admin_django:support_gmail_replied' message.id %}"
+                    onsubmit="return confirm('Have you actually sent the reply through Gmail?');"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="support-button support-button-secondary"
+                    >
+                        Mark as Replied
+                    </button>
+                </form>
+            </section>
+        {% else %}
+            <section class="support-card">
+                <h2>Reply</h2>
+                <p>You do not have permission to reply to support inquiries.</p>
+            </section>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

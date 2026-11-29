@@ -128,10 +128,13 @@
 {% block content %}
 <div class="glass-panel">
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap;">
-        <h2 style="font-size:1.25rem; font-weight:600;">
-            Registered Custom Admins
-        </h2>
+   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap;">
+
+    <h2 style="font-size:1.25rem; font-weight:600;">
+        Registered Custom Admins
+    </h2>
+
+    <div style="display:flex; gap:0.8rem; flex-wrap:wrap; align-items:center;">
 
         <input
             type="text"
@@ -139,7 +142,14 @@
             class="search-input"
             placeholder="Search admins..."
         >
+
+        <a href="{% url request.resolver_match.namespace|add:':custom_admin_create' %}"
+           style="padding:0.65rem 1rem; background:#6366f1; color:white; border-radius:8px; text-decoration:none; font-weight:600;">
+            + Create Custom Admin
+        </a>
+
     </div>
+</div>
 
     <div class="table-container">
         <table class="modern-table">
@@ -151,6 +161,7 @@
                     <th>Status</th>
                     <th>Created</th>
                     <th>Created By</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -215,11 +226,23 @@
                             </span>
                         {% endif %}
                     </td>
+                    <td>
+    {% if not admin.is_super_admin %}
+        <a href="{% url request.resolver_match.namespace|add:':custom_admin_edit' admin.pk %}"
+           style="padding:0.5rem 0.8rem; background:#6366f1; color:white; border-radius:6px; text-decoration:none;">
+            Edit
+        </a>
+    {% else %}
+        <span style="color:var(--text-secondary);">
+            __
+        </span>
+    {% endif %}
+</td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:3rem; color:var(--text-secondary);">
+                    <td colspan="7" style="text-align:center; padding:3rem; color:var(--text-secondary);">
                         No Custom Admin accounts found.
                     </td>
                 </tr>

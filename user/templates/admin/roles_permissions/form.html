@@ -1,0 +1,365 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}{{ title }} | UniVo Administration{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+    <a href="{% url 'super_admin_django:roles_permissions' %}">
+        Roles &amp; Permissions
+    </a>
+    &rsaquo; {{ page_heading }}
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .role-page {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .role-intro {
+        margin-bottom: 22px;
+        color: var(--body-quiet-color);
+        line-height: 1.6;
+    }
+
+    .role-card {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .role-section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .role-field {
+        margin-bottom: 20px;
+    }
+
+    .role-field:last-child {
+        margin-bottom: 0;
+    }
+
+    .role-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .role-field input[type="text"],
+    .role-field textarea {
+        width: 100%;
+        max-width: 650px;
+        padding: 11px 13px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+        font: inherit;
+    }
+
+    .role-field textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .role-field input:focus,
+    .role-field textarea:focus {
+        outline: 2px solid var(--link-fg);
+        outline-offset: 1px;
+    }
+
+    .role-error {
+        color: #ba2121;
+        margin-top: 6px;
+        font-size: 10px;
+    }
+
+    .permission-intro {
+        color: var(--body-quiet-color);
+        margin: -8px 0 20px;
+        font-size: 13px;
+    }
+
+    .permission-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .permission-card {
+        min-width: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--body-bg);
+    }
+
+    .permission-card-header {
+        padding: 13px 16px;
+        background: var(--darkened-bg);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .permission-list {
+        padding: 8px 14px;
+    }
+
+    .permission-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 11px 2px;
+        border-bottom: 1px solid var(--hairline-color);
+        cursor: pointer;
+        line-height: 1.5;
+    }
+
+    .permission-item:last-child {
+        border-bottom: none;
+    }
+
+    .permission-item input {
+        flex-shrink: 0;
+        width: 17px;
+        height: 17px;
+        margin: 2px 0 0;
+        accent-color: var(--link-fg);
+        cursor: pointer;
+    }
+
+    .permission-name {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .permission-code {
+        display: block;
+        color: var(--body-quiet-color);
+        font-size: 11px;
+        overflow-wrap: anywhere;
+        margin-top: 2px;
+    }
+
+    .permission-item:hover {
+        background: var(--darkened-bg);
+    }
+
+    .role-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+
+    background: var(--body-bg);
+    border-top: 1px solid var(--border-color);
+    padding: 14px 18px;
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+    .role-save {
+        border: none;
+        border-radius: 6px;
+        padding: 11px 20px;
+        background: var(--button-bg);
+        color: var(--button-fg);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .role-save:hover {
+        background: var(--button-hover-bg);
+    }
+
+    .role-cancel {
+        display: inline-block;
+        padding: 10px 18px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--body-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .role-cancel:hover {
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+    }
+
+    @media (max-width: 700px) {
+        .permission-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .role-card {
+            padding: 10px;
+        }
+
+        .role-actions {
+            justify-content: stretch;
+        }
+
+        .role-save,
+        .role-cancel {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+
+<div id="content-main" class="role-page">
+
+    <p class="role-intro">
+        Configure the role details and choose which permissions
+        administrators assigned to this role should receive.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <!-- Role details -->
+        <section class="role-card">
+
+            <h2 class="role-section-title">Role Details</h2>
+
+            <div class="role-field">
+                <label for="{{ form.name.id_for_label }}">
+                    Role Name
+                </label>
+
+                {{ form.name }}
+
+                {% for error in form.name.errors %}
+                    <div class="role-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="role-field">
+                <label for="{{ form.description.id_for_label }}">
+                    Description
+                </label>
+
+                {{ form.description }}
+
+                {% for error in form.description.errors %}
+                    <div class="role-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+        </section>
+
+        <!-- Permissions -->
+        <section class="role-card">
+
+            <h2 class="role-section-title">
+                Assign Permissions
+            </h2>
+
+            <p class="permission-intro">
+                Select the permissions that should be included
+                in this role. You can select multiple permissions.
+            </p>
+
+            {% if form.permissions.errors %}
+                <div class="role-error">
+                    {{ form.permissions.errors }}
+                </div>
+            {% endif %}
+
+            {% regroup form.fields.permissions.queryset by module as module_groups %}
+
+            <div class="permission-grid">
+
+                {% for module_group in module_groups %}
+
+                    <div class="permission-card">
+
+                        <div class="permission-card-header">
+                            {{ module_group.grouper }}
+                        </div>
+
+                        <div class="permission-list">
+
+                            {% for permission in module_group.list %}
+
+                                <label class="permission-item">
+
+                                    <input
+                                        type="checkbox"
+                                        name="permissions"
+                                        value="{{ permission.pk }}"
+                                        {% if permission.pk|stringformat:"s" in selected_permission_ids %}checked{% endif %}
+                                    >
+
+                                    <span>
+                                        <span class="permission-name">
+                                            {{ permission.name }}
+                                        </span>
+
+                                        <span class="permission-code">
+                                            {{ permission.codename }}
+                                        </span>
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>No permissions are available.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <!-- Actions -->
+        <div class="role-actions">
+
+            <a href="{% url 'super_admin_django:roles_permissions' %}"
+               class="role-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="role-save">
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

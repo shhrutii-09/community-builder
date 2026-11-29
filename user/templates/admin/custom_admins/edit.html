@@ -1,0 +1,290 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}{{ title }} | UniVo Administration{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+.custom-admin-edit-page {
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.custom-admin-edit-page .admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    margin: 20px 0 26px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    background: var(--darkened-bg);
+}
+
+.custom-admin-edit-page .profile-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: rgba(139, 92, 246, .15);
+    color: #a78bfa;
+    font-size: 22px;
+}
+
+.custom-admin-edit-page .profile-info h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.custom-admin-edit-page .profile-info p {
+    margin: 0;
+    color: var(--body-quiet-color);
+}
+
+.custom-admin-edit-page .edit-section {
+    padding: 22px;
+    margin-bottom: 22px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    background: var(--body-bg);
+}
+
+.custom-admin-edit-page .section-heading {
+    margin-bottom: 18px;
+}
+
+.custom-admin-edit-page .section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.custom-admin-edit-page .section-heading p {
+    margin: 0;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+
+.custom-admin-edit-page .checkbox-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.custom-admin-edit-page .checkbox-list li {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    list-style: none;
+    transition: border-color .2s, background .2s;
+}
+
+.custom-admin-edit-page .checkbox-list li:hover {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, .06);
+}
+
+.custom-admin-edit-page .checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.custom-admin-edit-page .checkbox-list input {
+    flex-shrink: 0;
+    accent-color: #8b5cf6;
+}
+
+.custom-admin-edit-page .field-errors {
+    margin-top: 12px;
+    color: #dc5555;
+}
+
+.custom-admin-edit-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0 28px;
+}
+
+.custom-admin-edit-page .save-button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 22px;
+    background: #7651d6;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.custom-admin-edit-page .save-button:hover {
+    background: #6440c0;
+}
+
+.custom-admin-edit-page .cancel-button {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--body-fg);
+}
+
+.custom-admin-edit-page .cancel-button:hover {
+    background: var(--darkened-bg);
+}
+
+@media (max-width: 700px) {
+    .custom-admin-edit-page .checkbox-list {
+        grid-template-columns: 1fr;
+    }
+
+    .custom-admin-edit-page .edit-section {
+        padding: 16px;
+    }
+
+    .custom-admin-edit-page .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .custom-admin-edit-page .form-actions a,
+    .custom-admin-edit-page .form-actions button {
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.custom-admin-edit-page .permissions-layout {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.5fr);
+    gap: 30px;
+    align-items: stretch;
+    width: 100%;
+}
+
+.custom-admin-edit-page .permissions-layout > .edit-section {
+    min-width: 0;
+    margin: 0;
+    height: auto;
+    box-sizing: border-box;
+}
+
+/* Stack only on smaller mobile screens */
+@media (max-width: 600px) {
+    .custom-admin-edit-page .permissions-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+.custom-admin-edit-page .checkbox-list li {
+    margin-bottom: 10px;
+}
+
+.custom-admin-edit-page .checkbox-list label {
+    line-height: 1.6;
+}
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+    <a href="{% url 'super_admin_django:custom_admins' %}">Custom Admins</a>
+    &rsaquo; Edit Delegated Admin
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="custom-admin-edit-page">
+
+    <h1>{{ page_heading }}</h1>
+
+    <div class="admin-profile">
+        <div class="profile-icon">
+            <i class="fas fa-user-shield"></i>
+        </div>
+
+        <div class="profile-info">
+            <h2>{{ target_admin.account.username }}</h2>
+            <p>{{ target_admin.account.email|default:"No email address" }}</p>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errornote">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+       <div class="permissions-layout">
+
+    <!-- Assigned Roles -->
+    <section class="edit-section">
+        <div class="section-heading">
+            <h2>01. Assigned Roles</h2>
+            <p>Choose the predefined roles assigned to this administrator.</p>
+        </div>
+
+        {{ form.roles }}
+
+        {% if form.roles.errors %}
+            <div class="field-errors">{{ form.roles.errors }}</div>
+        {% endif %}
+    </section>
+
+    <!-- Additional Permissions -->
+    <section class="edit-section">
+        <div class="section-heading">
+            <h2>02. Additional Permissions</h2>
+            <p>Grant specific permissions beyond those provided by assigned roles.</p>
+        </div>
+
+        {{ form.individual_permissions }}
+
+        {% if form.individual_permissions.errors %}
+            <div class="field-errors">{{ form.individual_permissions.errors }}</div>
+        {% endif %}
+    </section>
+
+</div>
+        {% comment %} <section class="edit-section">
+            <div class="section-heading">
+                <h2>03. Denied Permissions</h2>
+                <p>Explicitly block permissions, even if they are granted through a role.</p>
+            </div>
+
+            {{ form.denied_permissions }}
+
+            {% if form.denied_permissions.errors %}
+                <div class="field-errors">{{ form.denied_permissions.errors }}</div>
+            {% endif %}
+        </section> {% endcomment %}
+
+        <div class="form-actions">
+            <a href="{% url 'super_admin_django:custom_admins' %}"
+               class="cancel-button">Cancel</a>
+
+            <button type="submit" class="save-button">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

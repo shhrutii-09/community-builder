@@ -1,8 +1,8 @@
 
 from functools import wraps
 
-from django.contrib.auth.views import redirect_to_login
 from django.http import HttpResponseForbidden
+from django.shortcuts import redirect
 from django.urls import reverse
 
 from .models import CustomAdminAccount, AdminPermission
@@ -69,17 +69,23 @@ def has_admin_permission(admin_account, codename):
 
 
 def admin_required(permission=None):
-    """Allow access only to active, registered UniVo Custom Admins."""
+    """Allow access only to active admins in their correct portal."""
 
     def decorator(view_func):
 
         @wraps(view_func)
         def wrapped_view(request, *args, **kwargs):
 
+            namespace = (
+                request.resolver_match.namespace
+                if request.resolver_match
+                else 'custom_admin'
+            )
+
             if not request.user.is_authenticated:
-                return redirect_to_login(
-                    request.get_full_path(),
-                    login_url=reverse('admin:login')
+                login_url = reverse(f'{namespace}:login')
+                return redirect(
+                    f'{login_url}?next={request.get_full_path()}'
                 )
 
             admin_account = CustomAdminAccount.objects.filter(
@@ -96,9 +102,30 @@ def admin_required(permission=None):
                     "Your Custom Admin account is inactive."
                 )
 
+            # Keep Super Admin and Delegated Admin portals separate.
+            if (
+                namespace == 'super_admin'
+                and not admin_account.is_super_admin
+            ):
+                return HttpResponseForbidden(
+                    "Delegated Admins cannot access the Super Admin portal."
+                )
+
+            if (
+                namespace == 'delegated_admin'
+                and admin_account.is_super_admin
+            ):
+                return HttpResponseForbidden(
+                    "Super Admin accounts must use the Super Admin portal."
+                )
+
             permissions = get_admin_permissions(admin_account)
 
-            if permission and permission not in permissions:
+            if (
+                permission
+                and not admin_account.is_super_admin
+                and permission not in permissions
+            ):
                 return HttpResponseForbidden(
                     "You do not have permission to access this section."
                 )

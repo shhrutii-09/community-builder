@@ -1,0 +1,256 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .cm-form-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 20px;
+    }
+
+    .cm-form-card {
+        background: var(--body-bg, #fff);
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 18px;
+        min-width: 0;
+    }
+
+    .cm-form-card h2 {
+        margin-top: 0;
+        font-size: 17px;
+    }
+
+    .cm-form-description {
+        color: var(--body-quiet-color, #666);
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .cm-form-field {
+        margin-bottom: 18px;
+    }
+
+    .cm-form-field:last-child {
+        margin-bottom: 0;
+    }
+
+    .cm-form-field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .cm-form-field select,
+    .cm-form-field input:not([type="checkbox"]),
+    .cm-form-field textarea {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 5px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    .cm-form-field input[type="checkbox"] {
+        margin-right: 7px;
+        accent-color: var(--button-bg);
+    }
+
+    .cm-form-field .help {
+        color: var(--body-quiet-color, #666);
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .cm-form-field ul.errorlist {
+        color: var(--error-fg);
+        margin: 0 0 8px;
+    }
+
+    .cm-form-errors {
+        padding: 12px 15px;
+        border: 1px solid var(--error-fg);
+        border-radius: 6px;
+        margin-bottom: 16px;
+    }
+
+    .cm-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .cm-button {
+        display: inline-block;
+        padding: 9px 15px;
+        border: 0;
+        border-radius: 5px;
+        background: var(--button-bg, #417690);
+        color: white !important;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .cm-button:hover {
+        opacity: .9;
+    }
+
+    .cm-button-secondary {
+        background: #64748b;
+    }
+
+    .cm-back-link {
+        display: inline-block;
+        margin-top: 4px;
+    }
+
+    @media (max-width: 850px) {
+        .cm-form-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+
+{% block content %}
+
+<h1>{{ title }}</h1>
+
+<p>
+    <a class="cm-back-link"
+       href="{% url 'admin:user_communitymember_changelist' %}">
+        &larr; Back to Community Members
+    </a>
+</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% if errors %}
+        <div class="cm-form-errors">
+            Please correct the errors below.
+        </div>
+    {% endif %}
+
+    {% if adminform.form.non_field_errors %}
+        <div class="cm-form-errors">
+            {{ adminform.form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    {% for hidden in adminform.form.hidden_fields %}
+        {{ hidden }}
+    {% endfor %}
+
+    <div class="cm-form-layout">
+
+        {% for fieldset in adminform %}
+
+            {% if fieldset.name == "Membership Details" %}
+                <section class="cm-form-card">
+                    <h2>Membership Details</h2>
+
+                    <p class="cm-form-description">
+                        Select the community and user, then define their membership role and approval status.
+                    </p>
+
+                    {% for line in fieldset %}
+                        {% for field in line %}
+                            <div class="cm-form-field">
+                                {{ field.errors }}
+                                {{ field.label_tag }}
+                                {{ field.field }}
+
+                                {% if field.field.help_text %}
+                                    <div class="help">
+                                        {{ field.field.help_text }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </section>
+
+            {% elif fieldset.name == "Posting Access" %}
+                <section class="cm-form-card">
+                    <h2>Posting Access</h2>
+
+                    <p class="cm-form-description">
+                        Manage whether this member is allowed to create posts in this community.
+                    </p>
+
+                    {% for line in fieldset %}
+                        {% for field in line %}
+                            <div class="cm-form-field">
+                                {{ field.errors }}
+                                {{ field.label_tag }}
+                                {{ field.field }}
+
+                                {% if field.field.help_text %}
+                                    <div class="help">
+                                        {{ field.field.help_text }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </section>
+
+            {% else %}
+                <section class="cm-form-card">
+                    <h2>{{ fieldset.name }}</h2>
+
+                    {% for line in fieldset %}
+                        {% for field in line %}
+                            <div class="cm-form-field">
+                                {{ field.errors }}
+                                {{ field.label_tag }}
+                                {{ field.field }}
+
+                                {% if field.field.help_text %}
+                                    <div class="help">
+                                        {{ field.field.help_text }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </section>
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    <div class="cm-form-actions">
+        <button type="submit" name="_save" class="cm-button">
+            Save Membership
+        </button>
+
+        <a href="{% url 'admin:user_communitymember_changelist' %}"
+           class="cm-button cm-button-secondary">
+            Cancel
+        </a>
+    </div>
+
+</form>
+
+{% endblock %}

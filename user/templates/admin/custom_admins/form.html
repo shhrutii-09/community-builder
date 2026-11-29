@@ -1,0 +1,48 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}{{ title }} | UniVo Administration{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+    <a href="{% url 'super_admin_django:custom_admins' %}">Custom Admins</a>
+    &rsaquo; {{ page_heading }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{{ page_heading }}</h1>
+
+    <div class="module">
+        <form method="post" style="padding:20px;">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div style="margin-bottom:20px;">
+                    <label for="{{ field.id_for_label }}" style="display:block; font-weight:600; margin-bottom:6px;">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help">{{ field.help_text }}</div>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <div style="margin-top:20px;">
+                <input type="submit" value="Create Delegated Admin" class="default">
+                <a href="{% url 'super_admin_django:custom_admins' %}" class="button">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

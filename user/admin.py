@@ -153,17 +153,170 @@ class UserAdmin(admin.ModelAdmin):
     class Media:
         js = ('admin/js/admin_state_city.js',)
 
+
 @admin.register(community)
 class CommunityAdmin(admin.ModelAdmin):
     list_display = ('communityid', 'communitytitle', 'categoryid', 'userid', 'createddt')
-    search_fields = ('communitytitle',)
-    list_filter = ('categoryid',)
+    search_fields = ('communitytitle', 'userid__username')
+    list_filter = ()
+    actions = None
 
+
+# class MembershipStatusFilter(admin.SimpleListFilter):
+#     title = 'membership status'
+#     parameter_name = 'status'
+
+#     def lookups(self, request, model_admin):
+#         return (
+#             ('1', 'Active'),
+#             ('0', 'Pending'),
+#         )
+
+#     def queryset(self, request, queryset):
+#         if self.value() == '1':
+#             return queryset.filter(status=1)
+#         if self.value() == '0':
+#             return queryset.filter(status=0)
+#         return queryset
+    
+
+class CommunityChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.communitytitle
+
+
+class UserChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.username
+
+
+class CommunityMemberAdminForm(forms.ModelForm):
+
+    communityid = CommunityChoiceField(
+        queryset=community.objects.order_by('communitytitle'),
+        label='Community',
+        empty_label='Select a community',
+        help_text='Choose the community this membership belongs to.'
+    )
+
+    userid = UserChoiceField(
+        queryset=user.objects.order_by('username'),
+        label='Member',
+        empty_label='Select a user',
+        help_text='Choose the user who will receive this membership.'
+    )
+
+    status = forms.TypedChoiceField(
+        choices=[
+            (1, 'Active — Membership approved'),
+            (0, 'Pending — Awaiting approval'),
+        ],
+        coerce=int,
+        label='Membership Status',
+        help_text='Active members have approved membership. Pending members are awaiting approval.'
+    )
+
+    # post_request_status = forms.TypedChoiceField(
+    #     choices=[
+    #         (0, 'Not requested'),
+    #         (1, 'Pending approval'),
+    #         (2, 'Approved'),
+    #     ],
+    #     coerce=int,
+    #     label='Post Request Status',
+    #     help_text='Tracks the member’s separate request for posting access.'
+    # )
+
+    class Meta:
+        model = communitymember
+        fields = (
+            'communityid',
+            'userid',
+            'role',
+            'status',
+            'can_post',
+            'post_request_status',
+        )
+
+        labels = {
+            'role': 'Community Role',
+            'can_post': 'Posting Permission',
+        }
+
+        help_texts = {
+            'role': 'Admin is a community administrator; Member is a regular member.',
+            'can_post': 'Allow this member to create posts in the community.',
+        }
+
+    
 @admin.register(communitymember)
 class CommunityMemberAdmin(admin.ModelAdmin):
-    list_display = ('communitymemberid', 'communityid', 'userid', 'role', 'status', 'addeddt')
-    search_fields = ('userid__username', 'userid__email')
-    list_filter = ('role', 'status')
+    form = CommunityMemberAdminForm
+    fieldsets = (
+    ('Membership Details', {
+        'fields': ('communityid', 'userid', 'role', 'status')
+    }),
+    ('Posting Access', {
+        'fields': ('can_post',)
+    }),
+)
+    change_form_template = 'admin/user/communitymember/change_form.html'
+    list_display = (
+        'communitymemberid',
+        'member_name',
+        'community_name',
+        'role_label',
+        'membership_status',
+        'can_post',
+        'addeddt',
+    )
+
+    search_fields = (
+        'userid__username',
+        'userid__email',
+        'communityid__communitytitle',
+    )
+
+    list_filter = ()
+    actions = None
+
+    ordering = ('-addeddt',)
+    list_per_page = 25
+    change_list_template = 'admin/user/communitymember/change_list.html'
+
+    @admin.display(description='Member', ordering='userid__username')
+    def member_name(self, obj):
+        return obj.userid.username
+
+    @admin.display(description='Community', ordering='communityid__communitytitle')
+    def community_name(self, obj):
+        return obj.communityid.communitytitle
+
+    @admin.display(description='Role', ordering='role')
+    def role_label(self, obj):
+        return obj.get_role_display()
+
+    @admin.display(description='Membership Status', ordering='status')
+    def membership_status(self, obj):
+        status_labels = {
+            1: 'Active',
+            0: 'Pending',
+        }
+        return status_labels.get(obj.status, f'Unknown ({obj.status})')
+
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+
+        extra_context.update({
+            'total_members': self.model.objects.count(),
+            'active_members': self.model.objects.filter(status=1).count(),
+            'pending_members': self.model.objects.filter(status=0).count(),
+        })
+
+        return super().changelist_view(
+            request,
+            extra_context=extra_context,
+        )
 
 @admin.register(communityAdmins)
 class CommunityAdminsAdmin(admin.ModelAdmin):
@@ -180,9 +333,9 @@ class PostAdmin(admin.ModelAdmin):
 class CommentAdmin(admin.ModelAdmin):
     list_display = ('commentid', 'postid', 'userid', 'createddt')
 
-@admin.register(like)
-class LikeAdmin(admin.ModelAdmin):
-    list_display = ('likeid', 'postid', 'userid')
+# @admin.register(like)
+# class LikeAdmin(admin.ModelAdmin):
+#     list_display = ('likeid', 'postid', 'userid')
 
 @admin.register(blog)
 class BlogAdmin(admin.ModelAdmin):
@@ -195,10 +348,4 @@ class MeetupAdmin(admin.ModelAdmin):
     list_display = ('meetupid', 'title', 'meetup_type', 'communityid', 'meeting_date', 'created_by', 'createddt')
     search_fields = ('title', 'description')
     list_filter = ('meetup_type', 'communityid')
-@admin.register(ContactMessage)
-class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'subject', 'is_read', 'created_at')
-    list_editable = ('is_read',)
-    list_filter = ('is_read', 'created_at')
-    search_fields = ('name', 'email', 'subject', 'message')
-    readonly_fields = ('created_at',)
+

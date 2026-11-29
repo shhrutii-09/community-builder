@@ -254,33 +254,35 @@
     <aside class="sidebar">
         <div class="brand">
             <i class="fa-solid fa-bolt"></i>
-            <span>Univo Super admin</span>
+<span>UniVo Administration</span>
         </div>
         
 <nav class="nav-menu">
 
-    {% if request.is_custom_super_admin %}
-    <a href="{% url 'custom_admin:roles_permissions' %}"
-   class="nav-item {% if request.resolver_match.url_name == 'roles_permissions' %}active{% endif %}">
-    <i class="fa-solid fa-user-lock"></i>
-    <span>Roles & Permissions</span>
-</a>
-
-    <a href="{% url 'custom_admin:dashboard' %}"
+    <a href="{% url request.resolver_match.namespace|add:':dashboard' %}"
        class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
         <i class="fa-solid fa-chart-line"></i>
         <span>Dashboard</span>
     </a>
 
-    <a href="{% url 'custom_admin:custom_admins' %}"
+    {% if request.is_custom_super_admin %}
+
+    <a href="{% url request.resolver_match.namespace|add:':roles_permissions' %}"
+       class="nav-item {% if request.resolver_match.url_name == 'roles_permissions' %}active{% endif %}">
+        <i class="fa-solid fa-user-lock"></i>
+        <span>Roles & Permissions</span>
+    </a>
+
+    <a href="{% url request.resolver_match.namespace|add:':custom_admins' %}"
        class="nav-item {% if request.resolver_match.url_name == 'custom_admins' %}active{% endif %}">
         <i class="fa-solid fa-user-shield"></i>
         <span>Custom Admins</span>
     </a>
+
     {% endif %}
 
     {% if 'users.view' in request.admin_permissions %}
-    <a href="{% url 'custom_admin:users' %}"
+    <a href="{% url request.resolver_match.namespace|add:':users' %}"
        class="nav-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
         <i class="fa-solid fa-users"></i>
         <span>Users</span>
@@ -288,7 +290,7 @@
     {% endif %}
 
     {% if 'communities.view' in request.admin_permissions %}
-    <a href="{% url 'custom_admin:communities' %}"
+    <a href="{% url request.resolver_match.namespace|add:':communities' %}"
        class="nav-item {% if request.resolver_match.url_name == 'communities' %}active{% endif %}">
         <i class="fa-solid fa-people-group"></i>
         <span>Communities</span>
@@ -296,7 +298,7 @@
     {% endif %}
 
     {% if 'posts.view' in request.admin_permissions %}
-    <a href="{% url 'custom_admin:posts' %}"
+    <a href="{% url request.resolver_match.namespace|add:':posts' %}"
        class="nav-item {% if request.resolver_match.url_name == 'posts' %}active{% endif %}">
         <i class="fa-solid fa-newspaper"></i>
         <span>Posts</span>
@@ -304,7 +306,7 @@
     {% endif %}
 
     {% if 'meetups.view' in request.admin_permissions %}
-    <a href="{% url 'custom_admin:meetups' %}"
+    <a href="{% url request.resolver_match.namespace|add:':meetups' %}"
        class="nav-item {% if request.resolver_match.url_name == 'meetups' %}active{% endif %}">
         <i class="fa-solid fa-calendar-days"></i>
         <span>Meetups</span>
@@ -312,22 +314,27 @@
     {% endif %}
 
     {% if 'support.view' in request.admin_permissions %}
-    <a href="{% url 'custom_admin:contact_messages' %}"
+    <a href="{% url request.resolver_match.namespace|add:':contact_messages' %}"
        class="nav-item {% if request.resolver_match.url_name == 'contact_messages' %}active{% endif %}">
         <i class="fa-solid fa-envelope"></i>
         <span>Contact Messages</span>
     </a>
     {% endif %}
 
-    <a href="/admin/" class="nav-item">
-        <i class="fa-solid fa-gear"></i>
-        <span>UniVo Administration</span>
-    </a>
 
-    <a href="/" class="nav-item">
-        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        <span>Exit to Site</span>
-    </a>
+   {% comment %} <a href="/" class="nav-item">
+    <i class="fa-solid fa-house"></i>
+    <span>Exit to Site</span>
+</a> {% endcomment %}
+
+<form method="post" action="{% url request.resolver_match.namespace|add:':logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="nav-item logout-btn"
+            style="width: 100%; border: none; cursor: pointer; font-size: 1rem; text-align: left;">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+    </button>
+</form>
 
 </nav>
 
@@ -339,8 +346,13 @@
             <div class="user-profile">
                 <div style="text-align: right;">
                     <div style="font-weight: 500;">{{ request.user.username|default:"Super Admin" }}</div>
-                    <div style="font-size: 0.75rem; color: var(--text-secondary);">System Administrator</div>
-                </div>
+<div style="font-size: 0.75rem; color: var(--text-secondary);">
+    {% if request.is_custom_super_admin %}
+        Super Admin
+    {% else %}
+        Delegated Admin
+    {% endif %}
+</div>                </div>
                 <div class="avatar">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>

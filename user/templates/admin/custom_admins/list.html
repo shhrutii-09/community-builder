@@ -1,0 +1,613 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Custom Admins | UniVo Administration{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; Custom Admins
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .ca-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ca-page * {
+        box-sizing: border-box;
+    }
+
+    /* Page heading */
+
+    .ca-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .ca-heading h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+    }
+
+    .ca-description {
+        color: var(--body-quiet-color);
+        margin: 0;
+    }
+
+    .ca-create-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 6px;
+        background: var(--button-bg);
+        color: var(--button-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .ca-create-btn:hover {
+        background: var(--button-hover-bg);
+        color: var(--button-fg);
+    }
+
+    /* Summary */
+
+    .ca-summary {
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+    }
+
+    .ca-summary-label {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .ca-summary-number {
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    /* Table panel */
+
+    .ca-panel {
+        width: 100%;
+        min-width: 0;
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .ca-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .ca-panel-header h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .ca-search {
+        width: 260px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    /* Scrollable table container */
+
+    .ca-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    max-height: none;
+    scrollbar-width: auto;
+    scrollbar-color: #888 #e5e5e5;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ca-table-wrap::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+
+.ca-table-wrap::-webkit-scrollbar-track {
+    background: #e5e5e5;
+    border-radius: 8px;
+}
+
+.ca-table-wrap::-webkit-scrollbar-thumb {
+    background: #888;
+    border: 3px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.ca-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+    /* Always keep all seven columns in table format */
+
+   .ca-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    white-space: normal;
+}
+
+.ca-table th,
+.ca-table td {
+    padding: 10px 5px;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline-color);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+/* Column widths: all seven columns */
+
+.ca-table th:nth-child(1),
+.ca-table td:nth-child(1) {
+    width: 19%;
+}
+
+.ca-table th:nth-child(2),
+.ca-table td:nth-child(2) {
+    width: 14%;
+}
+
+.ca-table th:nth-child(3),
+.ca-table td:nth-child(3) {
+    width: 16%;
+}
+
+.ca-table th:nth-child(4),
+.ca-table td:nth-child(4) {
+    width: 11%;
+}
+
+.ca-table th:nth-child(5),
+.ca-table td:nth-child(5) {
+    width: 13%;
+}
+
+.ca-table th:nth-child(6),
+.ca-table td:nth-child(6) {
+    width: 15%;
+}
+
+.ca-table th:nth-child(7),
+.ca-table td:nth-child(7) {
+    width: 12%;
+}
+
+.ca-table thead th {
+    background: var(--darkened-bg);
+    color: var(--body-quiet-color);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+}
+
+    .ca-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--darkened-bg);
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        white-space: nowrap;
+    }
+
+    .ca-table tbody tr:hover td {
+        background: var(--darkened-bg);
+    }
+
+    /* Column minimum widths */
+
+    .ca-table th:nth-child(1),
+    .ca-table td:nth-child(1) {
+        min-width: 175px;
+    }
+
+    .ca-table th:nth-child(2),
+    .ca-table td:nth-child(2) {
+        min-width: 140px;
+    }
+
+    .ca-table th:nth-child(3),
+    .ca-table td:nth-child(3) {
+        min-width: 160px;
+    }
+
+    .ca-table th:nth-child(4),
+    .ca-table td:nth-child(4) {
+        min-width: 100px;
+    }
+
+    .ca-table th:nth-child(5),
+    .ca-table td:nth-child(5) {
+        min-width: 120px;
+    }
+
+    .ca-table th:nth-child(6),
+    .ca-table td:nth-child(6) {
+        min-width: 130px;
+    }
+
+    .ca-table th:nth-child(7),
+    .ca-table td:nth-child(7) {
+        min-width: 100px;
+    }
+
+    /* Table content */
+
+    .ca-username {
+        font-weight: 600;
+    }
+
+    .ca-email {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .ca-badge {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .ca-active {
+        background: #e1f5e8;
+        color: #176b36;
+    }
+
+    .ca-inactive {
+        background: #fde8e7;
+        color: #a12622;
+    }
+
+    .ca-type {
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+    }
+
+    .ca-role {
+        display: inline-block;
+        margin: 2px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: var(--darkened-bg);
+        font-size: 12px;
+    }
+
+    .ca-edit {
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .ca-status-btn {
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 5px 8px;
+    margin-left: 6px;
+    background: var(--darkened-bg);
+    color: var(--body-fg);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ca-status-btn:hover {
+    opacity: 0.8;
+}
+
+    .ca-empty {
+        padding: 35px 18px !important;
+        text-align: center !important;
+        color: var(--body-quiet-color);
+    }
+
+    /* Scrollbar appearance */
+
+    .ca-table-wrap::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    .ca-table-wrap::-webkit-scrollbar-track {
+        background: var(--darkened-bg);
+    }
+
+    .ca-table-wrap::-webkit-scrollbar-thumb {
+        background: var(--body-quiet-color);
+        border-radius: 10px;
+        border: 2px solid var(--darkened-bg);
+    }
+
+    .ca-table-wrap::-webkit-scrollbar-thumb:hover {
+        background: var(--body-fg);
+    }
+
+    /* Smaller screens: keep table, use scrolling */
+
+    @media (max-width: 600px) {
+        .ca-heading {
+            align-items: stretch;
+        }
+
+        .ca-heading h1 {
+            font-size: 21px;
+        }
+
+        .ca-create-btn {
+            width: 100%;
+        }
+
+        .ca-panel-header {
+            align-items: stretch;
+        }
+
+        .ca-search {
+            width: 100%;
+        }
+
+        .ca-table-wrap {
+    max-height: none;
+}
+    }
+</style>
+
+<div id="content-main" class="ca-page">
+
+    <!-- Page heading -->
+
+    <div class="ca-heading">
+        <div>
+            {% comment %} <h1>Custom Admins</h1> {% endcomment %}
+            <p class="ca-description">
+                Manage platform administrators and their assigned roles.
+            </p>
+        </div>
+
+        <a href="{% url 'super_admin_django:custom_admin_create' %}"
+           class="ca-create-btn">
+            + Create Custom Admin
+        </a>
+    </div>
+
+    <!-- Summary -->
+
+    <div class="ca-summary">
+        <div class="ca-summary-label">
+            Total Custom Admin Accounts
+        </div>
+
+        <div class="ca-summary-number">
+            {{ custom_admins|length }}
+        </div>
+    </div>
+
+    <!-- Administrator table -->
+
+    <div class="ca-panel">
+
+        <div class="ca-panel-header">
+            <h2>Administrator Accounts</h2>
+
+            <input
+                type="search"
+                id="adminSearch"
+                class="ca-search"
+                placeholder="Search by username, email or role..."
+                aria-label="Search custom admins"
+            >
+        </div>
+
+        <div class="ca-table-wrap" id="adminTableWrap">
+
+            <table id="adminTable" class="ca-table">
+
+                <thead>
+                    <tr>
+                        <th>Administrator</th>
+                        <th>Admin Type</th>
+                        <th>Assigned Roles</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Created By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for admin in custom_admins %}
+
+                    <tr>
+                        <!-- Column 1: Administrator -->
+
+                        <td>
+                            <div class="ca-username">
+                                {{ admin.account.username }}
+                            </div>
+
+                            <div class="ca-email">
+                                {{ admin.account.email|default:"No email" }}
+                            </div>
+                        </td>
+
+                        <!-- Column 2: Admin Type -->
+
+                        <td>
+                            {% if admin.is_super_admin %}
+                                <span class="ca-badge ca-type">
+                                    Super Admin
+                                </span>
+                            {% else %}
+                                <span class="ca-badge ca-type">
+                                    Delegated Admin
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Column 3: Assigned Roles -->
+
+                        <td>
+                            {% for role in admin.roles.all %}
+                                <span class="ca-role">
+                                    {{ role.name }}
+                                </span>
+                            {% empty %}
+                                <span class="ca-email">
+                                    No roles assigned
+                                </span>
+                            {% endfor %}
+                        </td>
+
+                        <!-- Column 4: Status -->
+
+                        <td>
+                            {% if admin.is_active and admin.account.is_active %}
+                                <span class="ca-badge ca-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="ca-badge ca-inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Column 5: Created -->
+
+                        <td>
+                            {{ admin.created_at|date:"M d, Y" }}
+                        </td>
+
+                        <!-- Column 6: Created By -->
+
+                        <td>
+                            {% if admin.created_by %}
+                                {{ admin.created_by.username }}
+                            {% else %}
+                                System
+                            {% endif %}
+                        </td>
+
+                        <!-- Column 7: Actions -->
+
+                        <td>
+    {% if not admin.is_super_admin %}
+        <a class="ca-edit"
+           href="{% url 'super_admin_django:custom_admin_edit' admin.id %}">
+            Manage
+        </a>
+
+        <form method="post"
+              action="{% url 'super_admin_django:custom_admin_toggle_status' admin.id %}"
+              style="display: inline;">
+            {% csrf_token %}
+
+            <button type="submit"
+        class="ca-status-btn"
+        title="{% if admin.is_active and admin.account.is_active %}Suspend Admin{% else %}Reactivate Admin{% endif %}"
+        aria-label="{% if admin.is_active and admin.account.is_active %}Suspend Admin{% else %}Reactivate Admin{% endif %}">
+    {% if admin.is_active and admin.account.is_active %}
+        ⃠
+    {% else %}
+        ⦷
+    {% endif %}
+</button>
+        </form>
+    {% else %}
+        <span class="ca-email">_</span>
+    {% endif %}
+</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="ca-empty">
+                            <strong>No Custom Admin accounts yet.</strong>
+                            <p>Create a Delegated Admin to get started.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Table search -->
+
+<script>
+(function () {
+
+    const searchInput = document.getElementById("adminSearch");
+    const table = document.getElementById("adminTable");
+
+    if (!searchInput || !table) return;
+
+    searchInput.addEventListener("input", function () {
+
+        const search = this.value.toLowerCase().trim();
+
+        table.querySelectorAll("tbody tr").forEach(function (row) {
+
+            row.style.display = row.textContent
+                .toLowerCase()
+                .includes(search) ? "" : "none";
+
+        });
+
+    });
+
+})();
+</script>
+
+{% endblock %}

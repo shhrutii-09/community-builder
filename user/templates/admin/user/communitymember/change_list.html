@@ -1,0 +1,450 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Community Members | UniVo Administration{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+    <a href="{% url 'admin:app_list' app_label='user' %}">User</a>
+    &rsaquo; Community Members
+</div>
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .cm-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .cm-page * {
+        box-sizing: border-box;
+    }
+
+    .cm-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .cm-heading h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+    }
+
+    .cm-description {
+        color: var(--body-quiet-color);
+        margin: 0;
+    }
+
+    .cm-create-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 6px;
+        background: var(--button-bg);
+        color: var(--button-fg);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .cm-create-btn:hover {
+        background: var(--button-hover-bg);
+        color: var(--button-fg);
+    }
+
+    .cm-summary {
+        background: var(--darkened-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+    }
+
+    .cm-summary-label {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .cm-summary-number {
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .cm-panel {
+        width: 100%;
+        min-width: 0;
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .cm-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .cm-panel-header h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .cm-search {
+        width: 300px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    .cm-search:focus {
+        outline: 2px solid var(--link-fg);
+        outline-offset: 1px;
+    }
+
+    .cm-table-wrap {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .cm-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .cm-table th,
+    .cm-table td {
+        padding: 13px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--hairline-color);
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+    }
+
+    .cm-table thead th {
+        background: var(--darkened-bg);
+        color: var(--body-quiet-color);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .cm-table tbody tr:hover td {
+        background: var(--darkened-bg);
+    }
+
+    .cm-table th:nth-child(1),
+    .cm-table td:nth-child(1) { width: 22%; }
+
+    .cm-table th:nth-child(2),
+    .cm-table td:nth-child(2) { width: 23%; }
+
+    .cm-table th:nth-child(3),
+    .cm-table td:nth-child(3) { width: 12%; }
+
+    .cm-table th:nth-child(4),
+    .cm-table td:nth-child(4) { width: 15%; }
+
+    .cm-table th:nth-child(5),
+    .cm-table td:nth-child(5) { width: 12%; }
+
+    .cm-table th:nth-child(6),
+    .cm-table td:nth-child(6) { width: 16%; }
+
+    .cm-member-name {
+        font-weight: 600;
+        color: var(--body-fg);
+    }
+
+    .cm-email {
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .cm-badge {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .cm-active,
+    .cm-yes {
+        background: #e1f5e8;
+        color: #176b36;
+    }
+
+    .cm-pending {
+        background: #fff2d6;
+        color: #805500;
+    }
+
+    .cm-inactive,
+    .cm-no {
+        background: #fde8e7;
+        color: #a12622;
+    }
+
+    .cm-role {
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        border: 1px solid var(--border-color);
+    }
+
+    .cm-manage {
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .cm-empty {
+        padding: 35px 18px !important;
+        text-align: center !important;
+        color: var(--body-quiet-color);
+    }
+
+    .cm-panel-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 18px;
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    .cm-pagination {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cm-page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        padding: 6px 9px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        color: var(--link-fg);
+        text-decoration: none;
+    }
+
+    .cm-page-link:hover {
+        background: var(--darkened-bg);
+    }
+
+    .cm-page-current {
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+        .cm-heading {
+            align-items: stretch;
+        }
+
+        .cm-heading h1 {
+            font-size: 21px;
+        }
+
+        .cm-create-btn,
+        .cm-search {
+            width: 100%;
+        }
+
+        .cm-panel-header {
+            align-items: stretch;
+        }
+
+        .cm-panel-footer {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div id="content-main" class="cm-page">
+
+    <div class="cm-heading">
+        <div>
+            <h1>Community Members</h1>
+            <p class="cm-description">
+                Manage community memberships, member roles and access.
+            </p>
+        </div>
+
+        {% if has_add_permission %}
+        <a href="{% url 'admin:user_communitymember_add' %}"
+           class="cm-create-btn">
+            + Add Community Member
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="cm-summary">
+        <div class="cm-summary-label">
+            Total Community Memberships
+        </div>
+        <div class="cm-summary-number">
+            {{ total_members }}
+        </div>
+    </div>
+
+    <div class="cm-panel">
+
+        <div class="cm-panel-header">
+            <h2>Membership Records</h2>
+
+            <form method="get" action="">
+                <input
+                    type="search"
+                    name="q"
+                    class="cm-search"
+                    value="{{ cl.query }}"
+                    placeholder="Search by member, email or community..."
+                    aria-label="Search community memberships"
+                >
+            </form>
+        </div>
+
+        <div class="cm-table-wrap">
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Community</th>
+                        <th>Role</th>
+                        <th>Membership Status</th>
+                        <th>Can Post</th>
+                        <th>Date Added</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for member in cl.result_list %}
+                    <tr>
+                        <td>
+                            <div class="cm-member-name">
+                                {{ member.userid.username }}
+                            </div>
+                            <div class="cm-email">
+                                {{ member.userid.email|default:"No email" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ member.communityid.communitytitle }}
+                        </td>
+
+                        <td>
+                            <span class="cm-badge cm-role">
+                                {{ member.get_role_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if member.status == 1 %}
+                                <span class="cm-badge cm-active">Active</span>
+                            {% elif member.status == 0 %}
+                                <span class="cm-badge cm-pending">Pending</span>
+                            {% else %}
+                                <span class="cm-badge cm-inactive">
+                                    Unknown ({{ member.status }})
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if member.can_post %}
+                                <span class="cm-badge cm-yes">Yes</span>
+                            {% else %}
+                                <span class="cm-badge cm-no">No</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ member.addeddt|date:"M d, Y" }}
+                            <div class="cm-email">
+                                <a class="cm-manage"
+                                   href="{% url 'admin:user_communitymember_change' member.pk %}">
+                                    Manage membership
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="cm-empty">
+                            <strong>No community memberships found.</strong>
+                            <p>Try another search or add a membership.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cm-panel-footer">
+            <div>
+                Showing {{ cl.result_count }} membership record{{ cl.result_count|pluralize }}
+            </div>
+
+            {% if cl.paginator.num_pages > 1 %}
+            <div class="cm-pagination">
+                {% if cl.page_num > 0 %}
+                    <a class="cm-page-link"
+                       href="?p={{ cl.page_num|add:'-1' }}&q={{ cl.query|urlencode }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span class="cm-page-link cm-page-current">
+                    {{ cl.page_num|add:'1' }} / {{ cl.paginator.num_pages }}
+                </span>
+
+                {% if cl.page_num < cl.paginator.num_pages|add:'-1' %}
+                    <a class="cm-page-link"
+                       href="?p={{ cl.page_num|add:'1' }}&q={{ cl.query|urlencode }}">
+                        Next
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

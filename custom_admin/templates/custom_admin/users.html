@@ -167,11 +167,11 @@
 </td>
                    <td>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <a href="{% url 'admin:user_user_change' user.userid %}" class="action-btn" title="View Details">
-            <i class="fa-solid fa-eye"></i>
+<a href="{% url request.resolver_match.namespace|add:':user_detail' user.userid %}" class="action-btn" title="View Details">
+               <i class="fa-solid fa-eye"></i>
         </a>
 
-        <form method="POST" action="{% url 'custom_admin:change_user_suspension' user.userid %}">
+        <form method="POST" action="{% url request.resolver_match.namespace|add:':change_user_suspension' user.userid %}">
             {% csrf_token %}
 
             {% if user.is_suspended %}

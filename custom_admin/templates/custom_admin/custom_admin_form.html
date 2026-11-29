@@ -1,0 +1,161 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}{{ page_heading }} | UniVo Administration{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        max-width: 850px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: rgba(255,255,255,0.04);
+        color: var(--text-primary);
+        font: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6366f1;
+    }
+
+    .role-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin-bottom: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .role-option input {
+        margin-top: 4px;
+        accent-color: #6366f1;
+    }
+
+    .help-text {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-top: 0.4rem;
+    }
+
+    .errorlist {
+        color: #f87171;
+        margin-top: 0.4rem;
+        padding-left: 1.2rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background: #6366f1;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.confirm_password.id_for_label }}">
+                Confirm Password
+            </label>
+            {{ form.confirm_password }}
+            {{ form.confirm_password.errors }}
+        </div>
+
+        <div class="form-group">
+            <label>Assign Roles</label>
+            <p class="help-text">
+                Select one or more roles for this Delegated Admin.
+            </p>
+
+            {{ form.roles.errors }}
+
+            {% for role in form.roles %}
+                <label class="role-option">
+                    {{ role.tag }}
+                    <span>{{ role.choice_label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Create Delegated Admin
+            </button>
+
+            <a href="{% url request.resolver_match.namespace|add:':custom_admins' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

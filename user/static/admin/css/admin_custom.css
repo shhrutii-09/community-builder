@@ -1707,4 +1707,356 @@ body.login .submit-row input {
   width: 100% !important;
   height: 48px !important;
   font-size: 1rem !important;
-}
+}
+
+
+
+
+
+/* ==========================================
+   UniVo Admin - Clean Top Header
+   ========================================== */
+
+#header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    min-height: 76px !important;
+    padding: 12px 28px !important;
+    background: rgba(18, 24, 38, 0.88) !important;
+    border-bottom: 1px solid var(--univo-border) !important;
+    backdrop-filter: blur(14px) !important;
+}
+
+#header #branding {
+    float: none !important;
+    flex: 0 0 auto !important;
+}
+
+#header #user-tools {
+    float: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--univo-border) !important;
+    border-radius: 14px !important;
+    color: var(--univo-text-muted) !important;
+}
+
+#user-tools .admin-welcome {
+    color: var(--univo-text-muted) !important;
+    padding: 0 10px !important;
+    white-space: nowrap !important;
+}
+
+#user-tools .admin-welcome strong {
+    color: #fff !important;
+    font-weight: 700 !important;
+}
+
+#user-tools .admin-header-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 36px !important;
+    padding: 7px 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: var(--univo-text-muted) !important;
+    font: 600 0.85rem var(--univo-font) !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+}
+
+#user-tools .admin-header-link:hover {
+    color: #fff !important;
+    background: var(--univo-primary-light) !important;
+    border-color: rgba(139, 92, 246, 0.25) !important;
+}
+
+#user-tools #logout-form {
+    display: inline-flex !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#user-tools .admin-logout:hover {
+    color: #fca5a5 !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+    border-color: rgba(239, 68, 68, 0.2) !important;
+}
+
+#user-tools .theme-toggle {
+    margin: 0 !important;
+}
+
+/* Responsive header */
+@media (max-width: 767px) {
+    #header {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+        padding: 14px 16px !important;
+    }
+
+    #header #user-tools {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        box-sizing: border-box !important;
+    }
+
+    #user-tools .admin-welcome {
+        width: 100% !important;
+        padding: 4px 8px !important;
+    }
+}
+
+
+/* ==========================================
+   UniVo Top Navbar - Refined Styling
+   ========================================== */
+
+#user-tools {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+
+  padding: 8px 12px !important;
+  margin: 0 !important;
+
+  background: rgba(26, 35, 53, 0.75) !important;
+  border: 1px solid var(--univo-border) !important;
+  border-radius: 14px !important;
+
+  font-family: var(--univo-font) !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  color: var(--univo-text-muted) !important;
+
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12) !important;
+  transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+#user-tools:hover {
+  background: rgba(26, 35, 53, 0.95) !important;
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+/* Welcome message */
+#user-tools strong {
+  color: var(--univo-text-main) !important;
+  font-weight: 700 !important;
+}
+
+/* Navbar links */
+#user-tools a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+
+  padding: 8px 10px !important;
+  border: none !important;
+  border-radius: 9px !important;
+
+  color: var(--univo-text-muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+
+  transition: all 0.2s ease !important;
+}
+
+#user-tools a:hover {
+  color: #ffffff !important;
+  background: var(--univo-primary-light) !important;
+}
+
+/* Remove old pseudo-icons to avoid duplicated icons */
+#user-tools a::before {
+  display: none !important;
+}
+
+/* Logout form */
+#user-tools form {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+
+#user-tools form button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+
+  padding: 8px 11px !important;
+  border: none !important;
+  border-radius: 9px !important;
+
+  background: transparent !important;
+  color: var(--univo-text-muted) !important;
+
+  font-family: var(--univo-font) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+#user-tools form button:hover {
+  color: #ffffff !important;
+  background: rgba(239, 68, 68, 0.13) !important;
+}
+
+/* Theme toggle
+#user-tools button.theme-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+
+  padding: 8px !important;
+  margin: 0 0 0 3px !important;
+
+  border: 1px solid var(--univo-border) !important;
+  border-radius: 10px !important;
+
+  background: var(--univo-primary-light) !important;
+  color: var(--univo-text-main) !important;
+
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+#user-tools button.theme-toggle:hover {
+  background: var(--univo-primary) !important;
+  border-color: var(--univo-primary) !important;
+}
+
+#user-tools button.theme-toggle svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+} */
+
+/* Responsive navbar */
+@media (max-width: 767px) {
+  #header {
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+  }
+
+  #user-tools {
+    justify-content: flex-start !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    gap: 5px !important;
+  }
+}
+
+
+/* ==========================================
+   Dark / Light Theme Toggle - Circular Icon
+   ========================================== */
+
+/* #user-tools .theme-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    margin: 0 0 0 8px !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 50% !important;
+    background: rgba(139, 92, 246, 0.15) !important;
+
+    color: #c4b5fd !important;
+    cursor: pointer !important;
+    transition: all 0.25s ease !important;
+}
+
+#user-tools .theme-toggle svg {
+    width: 20px !important;
+    height: 20px !important;
+    fill: currentColor !important;
+}
+
+#user-tools .theme-toggle:hover {
+    background: rgba(139, 92, 246, 0.3) !important;
+    border-color: #8b5cf6 !important;
+    color: #ffffff !important;
+    transform: rotate(-12deg) !important;
+} */
+
+
+
+/* ==========================================
+   UniVo Theme Toggle - Circular Moon Button
+   ========================================== */
+/* ==========================================
+   UniVo Theme Toggle - Circular Moon Icon
+   ========================================== */
+
+#user-tools button.theme-toggle {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    margin: 0 0 0 6px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 50% !important;
+
+    box-shadow: none !important;
+    cursor: pointer !important;
+    vertical-align: middle !important;
+    transition: all 0.2s ease !important;
+}
+
+#user-tools button.theme-toggle svg {
+    width: 19px !important;
+    height: 19px !important;
+    fill: #efd77f !important;
+    color: #efd77f !important;
+}
+
+/* Hide the unwanted square background path */
+#icon-moon path:first-child {
+    fill: none !important;
+}
+
+#user-tools button.theme-toggle:hover {
+    background: rgba(242, 240, 245, 0.12) !important;
+    border-color: rgba(242, 240, 245, 0.25) !important;
+    transform: rotate(-12deg) !important;
+}
+
+#user-tools button.theme-toggle:focus-visible {
+    outline: 2px solid #efd77f !important;
+    outline-offset: 3px !important;
+}

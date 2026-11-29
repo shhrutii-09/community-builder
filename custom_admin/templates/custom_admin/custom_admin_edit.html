@@ -1,0 +1,163 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}{{ page_heading }} | UniVo Administration{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        max-width: 1000px;
+    }
+
+    .section {
+        margin-bottom: 2rem;
+    }
+
+    .section h3 {
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .help-text {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .option-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0.7rem;
+    }
+
+    .option-list label {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.7rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+    }
+
+    .option-list input {
+        margin-top: 4px;
+        accent-color: #6366f1;
+    }
+
+    .errorlist {
+        color: #f87171;
+        padding-left: 1.2rem;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background: #6366f1;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-panel">
+
+    <h2>{{ target_admin.account.username }}</h2>
+    <p class="help-text">
+        {{ target_admin.account.email }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="section">
+            <h3>Assigned Roles</h3>
+            <p class="help-text">
+                Permissions included through the selected roles.
+            </p>
+            {{ form.roles.errors }}
+            <div class="option-list">
+                {% for choice in form.roles %}
+                    <label>
+                        {{ choice.tag }}
+                        <span>{{ choice.choice_label }}</span>
+                    </label>
+                {% empty %}
+                    <p>No roles are available.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Additional Permissions</h3>
+            <p class="help-text">
+                Grant individual permissions in addition to role permissions.
+            </p>
+            {{ form.individual_permissions.errors }}
+            <div class="option-list">
+                {% for choice in form.individual_permissions %}
+                    <label>
+                        {{ choice.tag }}
+                        <span>{{ choice.choice_label }}</span>
+                    </label>
+                {% empty %}
+                    <p>No permissions are available.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% comment %} <div class="section">
+            <h3>Denied Permissions</h3>
+            <p class="help-text">
+                These permissions will be denied even if a selected role grants them.
+            </p>
+            {{ form.denied_permissions.errors }}
+            <div class="option-list">
+                {% for choice in form.denied_permissions %}
+                    <label>
+                        {{ choice.tag }}
+                        <span>{{ choice.choice_label }}</span>
+                    </label>
+                {% empty %}
+                    <p>No permissions are available.</p>
+                {% endfor %}
+            </div>
+        </div> {% endcomment %}
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">
+                Save Permissions
+            </button>
+
+            <a href="{% url request.resolver_match.namespace|add:':custom_admins' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
