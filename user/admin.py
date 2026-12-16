@@ -72,8 +72,16 @@ class UserForm(forms.ModelForm):
         # last_*: maintained automatically by the app. They were rendered as hidden
         # inputs that failed validation, so any user who had ever logged in could
         # not be saved from this page.
-        exclude = ('password',     'is_suspended', 'last_checked_chats', 'last_checked_activity',
-                   'last_checked_invites', 'last_seen')
+        exclude = (
+            'password',
+            'profile',
+            'bio',
+            'is_suspended',
+            'last_checked_chats',
+            'last_checked_activity',
+            'last_checked_invites',
+            'last_seen',
+        )
         widgets = {
             'dob': forms.DateInput(attrs={
                 'type': 'date',
@@ -102,43 +110,40 @@ class UserForm(forms.ModelForm):
         js = ('admin/js/admin_state_city.js',)
 
 
+
 @admin.register(user)
 class UserAdmin(admin.ModelAdmin):
+    change_form_template = 'admin/user/user/change_form.html'
     form = UserForm
+
     list_display = ('userid', 'username', 'email', 'gender', 'registrationdt')
     search_fields = ('username', 'email')
 
-    def get_fields(self, request, obj=None):
-        fields = [
-            'username',
-            'email',
-            'gender',
-            'dob',
-            'phone',
-            'cityid',
-            'state_select',
-            'profile',
-            'bio',
-            'google_id',
-        ]
+    fieldsets = (
+    ('Personal Information', {
+        'fields': ('username', 'email', 'phone', 'dob', 'gender')
+    }),
+    ('Location Information', {
+        'fields': ('state_select', 'cityid')
+    }),
+    ('Account Information', {
+        'fields': ('google_id', 'new_password')
+    }),
+    )
 
-        if obj is None:
-            fields.append('new_password')
-
-        return fields
+    def get_fieldsets(self, request, obj=None):
+        if obj is not None:
+            return self.fieldsets[:-1] + (
+                ('Account Information', {
+                    'fields': ('google_id',)
+                }),
+            )
+        return self.fieldsets
 
     actions = None
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-    # def save_model(self, request, obj, form, change):
-    #     new_pw = form.cleaned_data.get('new_password')
-    #     if new_pw:
-    #         obj.password = make_password(new_pw)
-    #     elif not change:
-    #         obj.password = make_password(None)  # unusable until a password is set
-    #     super().save_model(request, obj, form, change)
 
     def save_model(self, request, obj, form, change):
         new_pw = form.cleaned_data.get('new_password')

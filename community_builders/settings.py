@@ -87,21 +87,45 @@ WSGI_APPLICATION = 'community_builders.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+
 DATABASE_URL = config('DATABASE_URL', default='')
 
 if DATABASE_URL:
     import urllib.parse as urlparse
+
     url = urlparse.urlparse(DATABASE_URL)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql' if url.scheme in ('postgres', 'postgresql') else 'django.db.backends.sqlite3',
-            'NAME': url.path[1:] if url.scheme in ('postgres', 'postgresql') else os.path.join(BASE_DIR, 'db.sqlite3'),
-            'USER': url.username,
-            'PASSWORD': url.password,
-            'HOST': url.hostname,
-            'PORT': url.port,
+
+    if url.scheme in ('postgres', 'postgresql'):
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': url.path[1:],
+                'USER': url.username,
+                'PASSWORD': url.password,
+                'HOST': url.hostname,
+                'PORT': url.port,
+            }
         }
-    }
+
+    elif url.scheme in ('mysql', 'mysql+pymysql'):
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.mysql',
+                'NAME': url.path[1:],
+                'USER': url.username,
+                'PASSWORD': url.password,
+                'HOST': url.hostname,
+                'PORT': url.port or 3306,
+                'OPTIONS': {'charset': 'utf8mb4'},
+            }
+        }
+
+    else:
+        raise ImproperlyConfigured(
+            f"Unsupported DATABASE_URL scheme: {url.scheme}"
+        )
+
 else:
     DATABASES = {
         'default': {
@@ -109,7 +133,6 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -134,7 +157,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
+# DATABASE_URL = config('DATABASE_URL', default='')
 TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True

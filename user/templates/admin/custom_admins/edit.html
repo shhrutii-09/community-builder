@@ -7,28 +7,50 @@
 {{ block.super }}
 <style>
 .custom-admin-edit-page {
-    max-width: 1150px;
+    max-width: 1200px;
     margin: 0 auto;
+    padding-bottom: 30px;
+    color: var(--body-fg);
 }
+
+/* Page heading */
+
+.custom-admin-edit-page .page-intro {
+    margin: 8px 0 22px;
+}
+
+.custom-admin-edit-page .page-intro h1 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.custom-admin-edit-page .page-intro p {
+    margin: 0;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+
+/* Administrator profile */
 
 .custom-admin-edit-page .admin-profile {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 22px;
-    margin: 20px 0 26px;
-    border: 1px solid var(--hairline-color);
-    border-radius: 12px;
+    margin-bottom: 25px;
     background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
 }
 
 .custom-admin-edit-page .profile-icon {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    border-radius: 14px;
+    border-radius: 15px;
     background: rgba(139, 92, 246, .15);
     color: #a78bfa;
     font-size: 22px;
@@ -36,121 +58,372 @@
 
 .custom-admin-edit-page .profile-info h2 {
     margin: 0 0 5px;
-    font-size: 19px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .custom-admin-edit-page .profile-info p {
     margin: 0;
     color: var(--body-quiet-color);
+    font-size: 13px;
 }
 
+/* Sections */
+
 .custom-admin-edit-page .edit-section {
-    padding: 22px;
-    margin-bottom: 22px;
-    border: 1px solid var(--hairline-color);
-    border-radius: 12px;
+    min-width: 0;
+    padding: 23px;
     background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    margin-bottom: 22px;
 }
 
 .custom-admin-edit-page .section-heading {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .custom-admin-edit-page .section-heading h2 {
-    margin: 0 0 6px;
+    margin: 0 0 7px;
     font-size: 17px;
+    font-weight: 700;
 }
 
 .custom-admin-edit-page .section-heading p {
     margin: 0;
     color: var(--body-quiet-color);
     font-size: 13px;
+    line-height: 1.6;
 }
 
-.custom-admin-edit-page .checkbox-list {
+.custom-admin-edit-page .section-number {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    border-radius: 8px;
+    background: rgba(139, 92, 246, .13);
+    color: #a78bfa;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+/* Roles */
+
+.custom-admin-edit-page .roles-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
+    gap: 11px;
 }
 
-.custom-admin-edit-page .checkbox-list li {
-    min-width: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--hairline-color);
-    border-radius: 8px;
-    list-style: none;
-    transition: border-color .2s, background .2s;
-}
-
-.custom-admin-edit-page .checkbox-list li:hover {
-    border-color: #8b5cf6;
-    background: rgba(139, 92, 246, .06);
-}
-
-.custom-admin-edit-page .checkbox-list label {
+.custom-admin-edit-page .choice-card {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 14px;
     margin: 0;
+    border: 1px solid var(--hairline-color);
+    border-radius: 10px;
+    background: var(--body-bg);
     cursor: pointer;
+    transition: border-color .18s, background .18s, transform .18s;
+    line-height: 1.5;
+}
+
+.custom-admin-edit-page .choice-card:hover {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, .055);
+}
+
+.custom-admin-edit-page .choice-card:has(input:checked) {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, .10);
+}
+
+.custom-admin-edit-page .choice-card input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 3px 0 0;
+    accent-color: #8b5cf6;
+    width: 16px;
+    height: 16px;
+}
+
+.custom-admin-edit-page .choice-text {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Permission search */
+
+.custom-admin-edit-page .permission-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+    flex-wrap: wrap;
+}
+
+.custom-admin-edit-page .permission-search {
+    position: relative;
+    flex: 1;
+    min-width: 210px;
+}
+
+.custom-admin-edit-page .permission-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px 11px 38px;
+    border: 1px solid var(--hairline-color);
+    border-radius: 9px;
+    background: var(--darkened-bg);
+    color: var(--body-fg);
     font-size: 13px;
 }
 
-.custom-admin-edit-page .checkbox-list input {
-    flex-shrink: 0;
-    accent-color: #8b5cf6;
+.custom-admin-edit-page .permission-search input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, .12);
 }
 
-.custom-admin-edit-page .field-errors {
-    margin-top: 12px;
-    color: #dc5555;
+.custom-admin-edit-page .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--body-quiet-color);
+    pointer-events: none;
 }
 
-.custom-admin-edit-page .form-actions {
+.custom-admin-edit-page .selected-summary {
+    color: var(--body-quiet-color);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.custom-admin-edit-page .selected-summary strong {
+    color: #a78bfa;
+}
+
+/* Permission groups */
+
+.custom-admin-edit-page .permission-groups {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.custom-admin-edit-page .permission-group {
+    border: 1px solid var(--hairline-color);
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--body-bg);
+}
+
+.custom-admin-edit-page .permission-group[hidden] {
+    display: none;
+}
+
+.custom-admin-edit-page .permission-group summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 17px;
+    cursor: pointer;
+    list-style: none;
+    background: var(--darkened-bg);
+}
+
+.custom-admin-edit-page .permission-group summary::-webkit-details-marker {
+    display: none;
+}
+
+.custom-admin-edit-page .permission-group summary:hover {
+    background: rgba(139, 92, 246, .06);
+}
+
+.custom-admin-edit-page .group-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.custom-admin-edit-page .group-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: rgba(139, 92, 246, .13);
+    color: #a78bfa;
+}
+
+.custom-admin-edit-page .group-title strong {
+    font-size: 13px;
+}
+
+.custom-admin-edit-page .group-meta {
+    color: var(--body-quiet-color);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.custom-admin-edit-page .group-right {
+    display: flex;
     align-items: center;
     gap: 12px;
-    padding: 18px 0 28px;
+    flex-shrink: 0;
 }
 
-.custom-admin-edit-page .save-button {
+.custom-admin-edit-page .group-count {
+    color: var(--body-quiet-color);
+    font-size: 11px;
+}
+
+.custom-admin-edit-page .group-arrow {
+    color: var(--body-quiet-color);
+    transition: transform .2s;
+}
+
+.custom-admin-edit-page details[open] .group-arrow {
+    transform: rotate(180deg);
+}
+
+.custom-admin-edit-page .group-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 17px 0;
+}
+
+.custom-admin-edit-page .group-actions button {
+    padding: 0;
     border: 0;
-    border-radius: 8px;
-    padding: 11px 22px;
-    background: #7651d6;
-    color: white;
+    background: transparent;
+    color: #a78bfa;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
 }
 
+.custom-admin-edit-page .group-actions button:hover {
+    text-decoration: underline;
+}
+
+.custom-admin-edit-page .permission-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 13px 17px 17px;
+}
+
+.custom-admin-edit-page .permission-options .choice-card {
+    padding: 11px 12px;
+}
+
+.custom-admin-edit-page .empty-search {
+    display: none;
+    padding: 25px;
+    text-align: center;
+    color: var(--body-quiet-color);
+    font-size: 13px;
+}
+
+/* Errors */
+
+.custom-admin-edit-page .field-errors {
+    margin-top: 12px;
+    color: #dc5555;
+    font-size: 13px;
+}
+
+.custom-admin-edit-page .errornote {
+    margin-bottom: 18px;
+}
+
+/* Save bar */
+
+.custom-admin-edit-page .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    margin-top: 24px;
+    background: var(--body-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, .07);
+}
+
+.custom-admin-edit-page .save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 9px;
+    background: #7651d6;
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
 .custom-admin-edit-page .save-button:hover {
     background: #6440c0;
+    transform: translateY(-1px);
 }
 
 .custom-admin-edit-page .cancel-button {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 10px 20px;
     border: 1px solid var(--hairline-color);
-    border-radius: 8px;
+    border-radius: 9px;
     text-decoration: none;
     color: var(--body-fg);
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .custom-admin-edit-page .cancel-button:hover {
     background: var(--darkened-bg);
 }
 
+/* Responsive */
+
 @media (max-width: 700px) {
-    .custom-admin-edit-page .checkbox-list {
+    .custom-admin-edit-page .roles-grid,
+    .custom-admin-edit-page .permission-options {
         grid-template-columns: 1fr;
     }
 
     .custom-admin-edit-page .edit-section {
         padding: 16px;
+    }
+
+    .custom-admin-edit-page .admin-profile {
+        padding: 16px;
+    }
+
+    .custom-admin-edit-page .permission-toolbar {
+        align-items: stretch;
+        flex-direction: column;
     }
 
     .custom-admin-edit-page .form-actions {
@@ -160,44 +433,13 @@
 
     .custom-admin-edit-page .form-actions a,
     .custom-admin-edit-page .form-actions button {
-        text-align: center;
         width: 100%;
         box-sizing: border-box;
     }
 }
-
-.custom-admin-edit-page .permissions-layout {
-    display: grid !important;
-    grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.5fr);
-    gap: 30px;
-    align-items: stretch;
-    width: 100%;
-}
-
-.custom-admin-edit-page .permissions-layout > .edit-section {
-    min-width: 0;
-    margin: 0;
-    height: auto;
-    box-sizing: border-box;
-}
-
-/* Stack only on smaller mobile screens */
-@media (max-width: 600px) {
-    .custom-admin-edit-page .permissions-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-
-.custom-admin-edit-page .checkbox-list li {
-    margin-bottom: 10px;
-}
-
-.custom-admin-edit-page .checkbox-list label {
-    line-height: 1.6;
-}
 </style>
 {% endblock %}
+
 
 {% block breadcrumbs %}
 <div class="breadcrumbs">
@@ -208,10 +450,14 @@
 </div>
 {% endblock %}
 
+
 {% block content %}
 <div id="content-main" class="custom-admin-edit-page">
 
-    <h1>{{ page_heading }}</h1>
+    <div class="page-intro">
+        <h1>{{ page_heading }}</h1>
+        <p>Manage administrator roles and individual access permissions.</p>
+    </div>
 
     <div class="admin-profile">
         <div class="profile-icon">
@@ -233,58 +479,363 @@
             </div>
         {% endif %}
 
-       <div class="permissions-layout">
+        <!-- Assigned Roles -->
 
-    <!-- Assigned Roles -->
-    <section class="edit-section">
-        <div class="section-heading">
-            <h2>01. Assigned Roles</h2>
-            <p>Choose the predefined roles assigned to this administrator.</p>
-        </div>
+        <section class="edit-section">
 
-        {{ form.roles }}
-
-        {% if form.roles.errors %}
-            <div class="field-errors">{{ form.roles.errors }}</div>
-        {% endif %}
-    </section>
-
-    <!-- Additional Permissions -->
-    <section class="edit-section">
-        <div class="section-heading">
-            <h2>02. Additional Permissions</h2>
-            <p>Grant specific permissions beyond those provided by assigned roles.</p>
-        </div>
-
-        {{ form.individual_permissions }}
-
-        {% if form.individual_permissions.errors %}
-            <div class="field-errors">{{ form.individual_permissions.errors }}</div>
-        {% endif %}
-    </section>
-
-</div>
-        {% comment %} <section class="edit-section">
             <div class="section-heading">
-                <h2>03. Denied Permissions</h2>
-                <p>Explicitly block permissions, even if they are granted through a role.</p>
+                <h2>
+                    <span class="section-number">01</span>
+                    Assigned Roles
+                </h2>
+
+                <p>
+                    Choose predefined roles to grant this administrator
+                    a collection of permissions.
+                </p>
             </div>
 
-            {{ form.denied_permissions }}
+            <div class="roles-grid">
+                {% for checkbox in form.roles %}
+                    <label class="choice-card" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.tag }}
+                        <span class="choice-text">{{ checkbox.choice_label }}</span>
+                    </label>
+                {% empty %}
+                    <p>No roles are currently available.</p>
+                {% endfor %}
+            </div>
 
-            {% if form.denied_permissions.errors %}
-                <div class="field-errors">{{ form.denied_permissions.errors }}</div>
+            {% if form.roles.errors %}
+                <div class="field-errors">{{ form.roles.errors }}</div>
             {% endif %}
-        </section> {% endcomment %}
+
+        </section>
+
+
+        <!-- Additional Permissions -->
+
+        <section class="edit-section">
+
+            <div class="section-heading">
+                <h2>
+                    <span class="section-number">02</span>
+                    Additional Permissions
+                </h2>
+
+                <p>
+                    Grant individual permissions in addition to those
+                    provided by the assigned roles.
+                </p>
+            </div>
+
+            <div class="permission-toolbar">
+
+                <div class="permission-search">
+                    <span class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </span>
+
+                    <input
+                        type="search"
+                        id="permissionSearch"
+                        placeholder="Search permissions..."
+                        autocomplete="off"
+                        aria-label="Search additional permissions"
+                    >
+                </div>
+
+                <div class="selected-summary" aria-live="polite">
+                    Selected: <strong id="selectedPermissionCount">0</strong>
+                </div>
+
+            </div>
+
+            <!-- Original Django permission choices.
+                 JavaScript groups these without changing their inputs. -->
+
+            <div id="permissionSource" hidden>
+                {% for checkbox in form.individual_permissions %}
+                    <label
+                        class="choice-card permission-choice"
+                        for="{{ checkbox.id_for_label }}"
+                    >
+                        {{ checkbox.tag }}
+                        <span class="choice-text">{{ checkbox.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div id="permissionGroups" class="permission-groups"></div>
+
+            <div id="emptyPermissionSearch" class="empty-search">
+                <i class="fas fa-search"></i>
+                <p>No matching permissions found.</p>
+            </div>
+
+            {% if form.individual_permissions.errors %}
+                <div class="field-errors">
+                    {{ form.individual_permissions.errors }}
+                </div>
+            {% endif %}
+
+        </section>
+
+
+        <!-- Save actions -->
 
         <div class="form-actions">
-            <a href="{% url 'super_admin_django:custom_admins' %}"
-               class="cancel-button">Cancel</a>
+
+            <a
+                href="{% url 'super_admin_django:custom_admins' %}"
+                class="cancel-button"
+            >
+                Cancel
+            </a>
 
             <button type="submit" class="save-button">
-                <i class="fas fa-save"></i> Save Changes
+                <i class="fas fa-save"></i>
+                Save Changes
             </button>
+
         </div>
+
     </form>
 </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const source = document.getElementById('permissionSource');
+    const groupsContainer = document.getElementById('permissionGroups');
+    const searchInput = document.getElementById('permissionSearch');
+    const selectedCount = document.getElementById('selectedPermissionCount');
+    const emptyMessage = document.getElementById('emptyPermissionSearch');
+
+    if (!source || !groupsContainer) return;
+
+    const permissionCards = Array.from(
+        source.querySelectorAll('.permission-choice')
+    );
+
+    const groupIcons = {
+        users: 'fa-users',
+        communities: 'fa-users-cog',
+        posts: 'fa-file-alt',
+        meetups: 'fa-calendar-alt',
+        payments: 'fa-credit-card',
+        support: 'fa-headset'
+    };
+
+    const groups = new Map();
+
+    // Group permissions using the module prefix in their labels.
+
+    permissionCards.forEach(function (card) {
+
+        const label = card.querySelector('.choice-text');
+        const fullText = label ? label.textContent.trim() : '';
+
+        const separator = fullText.indexOf(' - ');
+
+        let moduleName = 'Other';
+        let permissionName = fullText;
+
+        if (separator !== -1) {
+            moduleName = fullText.substring(0, separator).trim();
+            permissionName = fullText.substring(separator + 3).trim();
+        }
+
+        const groupKey = moduleName.toLowerCase();
+
+        if (!groups.has(groupKey)) {
+            groups.set(groupKey, {
+                name: moduleName,
+                cards: []
+            });
+        }
+
+        // Keep the original Django checkbox and its label intact.
+        label.textContent = permissionName;
+
+        card.dataset.searchText =
+            (moduleName + ' ' + permissionName).toLowerCase();
+
+        groups.get(groupKey).cards.push(card);
+    });
+
+
+    // Create a visual group for each module.
+
+    let firstGroup = true;
+
+    groups.forEach(function (group, key) {
+
+        const details = document.createElement('details');
+        details.className = 'permission-group';
+
+        if (firstGroup) {
+            details.open = true;
+            firstGroup = false;
+        }
+
+        const summary = document.createElement('summary');
+
+        const iconClass = groupIcons[key] || 'fa-shield-alt';
+
+        summary.innerHTML = `
+            <div class="group-title">
+                <span class="group-icon">
+                    <i class="fas ${iconClass}"></i>
+                </span>
+                <div>
+                    <strong>${group.name}</strong>
+                    <div class="group-meta">
+                        Individual permissions
+                    </div>
+                </div>
+            </div>
+
+            <div class="group-right">
+                <span class="group-count"></span>
+                <i class="fas fa-chevron-down group-arrow"></i>
+            </div>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'group-actions';
+
+        const selectAllButton = document.createElement('button');
+        selectAllButton.type = 'button';
+        selectAllButton.textContent = 'Select all';
+
+        const clearButton = document.createElement('button');
+        clearButton.type = 'button';
+        clearButton.textContent = 'Clear';
+
+        actions.appendChild(selectAllButton);
+        actions.appendChild(clearButton);
+
+        const options = document.createElement('div');
+        options.className = 'permission-options';
+
+        group.cards.forEach(function (card) {
+            options.appendChild(card);
+        });
+
+        details.appendChild(summary);
+        details.appendChild(actions);
+        details.appendChild(options);
+
+        groupsContainer.appendChild(details);
+
+        group.element = details;
+        group.countElement = summary.querySelector('.group-count');
+
+        selectAllButton.addEventListener('click', function () {
+            group.cards.forEach(function (card) {
+                const checkbox = card.querySelector('input[type="checkbox"]');
+
+                if (checkbox && !card.hidden) {
+                    checkbox.checked = true;
+                }
+            });
+
+            updateCounts();
+        });
+
+        clearButton.addEventListener('click', function () {
+            group.cards.forEach(function (card) {
+                const checkbox = card.querySelector('input[type="checkbox"]');
+
+                if (checkbox && !card.hidden) {
+                    checkbox.checked = false;
+                }
+            });
+
+            updateCounts();
+        });
+
+        group.cards.forEach(function (card) {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+
+            if (checkbox) {
+                checkbox.addEventListener('change', updateCounts);
+            }
+        });
+    });
+
+
+    // Update selected permission counts.
+
+    function updateCounts() {
+
+        let totalSelected = 0;
+
+        groups.forEach(function (group) {
+
+            let selectedInGroup = 0;
+
+            group.cards.forEach(function (card) {
+
+                const checkbox = card.querySelector('input[type="checkbox"]');
+
+                if (checkbox && checkbox.checked) {
+                    selectedInGroup++;
+                    totalSelected++;
+                }
+            });
+
+            group.countElement.textContent =
+                selectedInGroup + ' / ' + group.cards.length + ' selected';
+        });
+
+        selectedCount.textContent = totalSelected;
+    }
+
+
+    // Search permissions without changing their actual checkbox values.
+
+    searchInput.addEventListener('input', function () {
+
+        const query = searchInput.value.trim().toLowerCase();
+
+        let visibleGroups = 0;
+
+        groups.forEach(function (group) {
+
+            let visibleCards = 0;
+
+            group.cards.forEach(function (card) {
+
+                const matches = card.dataset.searchText.includes(query);
+
+                card.hidden = !matches;
+
+                if (matches) {
+                    visibleCards++;
+                }
+            });
+
+            group.element.hidden = visibleCards === 0;
+
+            if (visibleCards > 0) {
+                visibleGroups++;
+
+                if (query) {
+                    group.element.open = true;
+                }
+            }
+        });
+
+        emptyMessage.style.display =
+            visibleGroups === 0 ? 'block' : 'none';
+    });
+
+
+    updateCounts();
+
+});
+</script>
 {% endblock %}

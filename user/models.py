@@ -56,6 +56,10 @@ class city(models.Model):
     def __str__(self):
         return "%d-%s"%(self.cityid,self.cityname)
 
+    class Meta:
+        verbose_name = "City"
+        verbose_name_plural = "Cities"
+
 #category
 class category(models.Model):
     categoryid=models.AutoField(primary_key=True)
@@ -63,6 +67,9 @@ class category(models.Model):
 
     def __str__(self):
         return "%d-%s"%(self.categoryid,self.categoryname)
+    class Meta:
+        verbose_name = "Category"
+        verbose_name_plural = "Categories"
 
 #subcategory
 class subcategory(models.Model):
@@ -83,12 +90,13 @@ class user(models.Model):
     username=models.CharField(max_length=50)
     email=models.CharField(max_length=50)
     password=models.CharField(max_length=128)  # stores a salted hash, never the raw password
-    profile=models.ImageField(upload_to=user_profile_path)
-    bio=models.TextField(max_length=1000)
+    profile = models.ImageField(upload_to=user_profile_path, blank=True, null=True)
+    bio = models.TextField(max_length=1000, blank=True, null=True)
     gender=models.CharField(max_length=10)
     dob=models.DateField(validators=[no_future_date])
     cityid=models.ForeignKey(city,on_delete=models.CASCADE)
-    registrationdt=models.DateTimeField(auto_now=True)
+    # registrationdt=models.DateTimeField(auto_now=True)
+    registrationdt=models.DateTimeField(auto_now_add=True)
     last_checked_chats=models.DateTimeField(null=True, blank=True)
     last_checked_activity=models.DateTimeField(null=True, blank=True)
     last_checked_invites=models.DateTimeField(null=True, blank=True)
@@ -133,7 +141,8 @@ class community(models.Model):
     thumbnail=models.ImageField(upload_to=images_path)
     background_image=models.ImageField(upload_to=background_images_path, null=True, blank=True)
     discription=models.TextField(max_length=1000)
-    createddt=models.DateTimeField(auto_now=True)
+    # createddt=models.DateTimeField(auto_now=True)
+    createddt=models.DateTimeField(auto_now_add=True)
     categoryid=models.ForeignKey(category,on_delete=models.CASCADE)
     userid=models.ForeignKey(user,on_delete=models.CASCADE)
     is_paid=models.BooleanField(default=False)
@@ -141,6 +150,9 @@ class community(models.Model):
 
     def __str__(self):
         return "%d-%s"%(self.communityid,self.communitytitle)
+    class Meta:
+        verbose_name = "Community"
+        verbose_name_plural = "Communities"
 
 #communitymember
 ROLE_CHOICES = [('admin', 'Admin'), ('member', 'Member')]
@@ -169,7 +181,8 @@ class post(models.Model):
     posttitle=models.CharField(max_length=200)
     thumbnail=models.ImageField(upload_to=images_path)
     description=models.TextField(max_length=1000)
-    createddt=models.DateTimeField(auto_now=True)
+    # createddt=models.DateTimeField(auto_now=True)
+    createddt=models.DateTimeField(auto_now_add=True)
     communityid=models.ForeignKey(community,on_delete=models.CASCADE, null=True, blank=True)
     userid=models.ForeignKey(user,on_delete=models.CASCADE)
     isapproved=models.BooleanField(default=False)

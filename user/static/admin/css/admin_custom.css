@@ -399,7 +399,7 @@ body.change-list div.actions span.action-counter {
 
 /* Icon Support for Admin Sidebar via Pseudo-elements */
 #nav-sidebar .module tr th a::before {
-  font-family: "Font Awesome 5 Free";
+  font-family: "Font Awesome 6 Free";
   font-weight: 900;
   margin-right: 12px;
   width: 20px;
@@ -429,11 +429,30 @@ body.change-list div.actions span.action-counter {
 #nav-sidebar .module tr.model-followrequest th a::before { content: "\f234"; } /* user-plus (Follow Requests) */
 #nav-sidebar .module tr.model-story th a::before { content: "\f03e"; } /* image (Stories) */
 #nav-sidebar .module tr.model-storyseen th a::before { content: "\f06e"; } /* eye (Story Seen) */
-#nav-sidebar .module tr.model-blog th a::before { content: "\f1ea"; } /* newspaper (Blogs) */
+/* #nav-sidebar .module tr.model-blog th a::before { content: "\f1ea"; } newspaper (Blogs) */
 #nav-sidebar .module tr.model-usersettings th a::before { content: "\f085"; } /* cogs (User Settings) */
 #nav-sidebar .module tr.model-contactmessage th a::before,
 #nav-sidebar .module tr.model-contact_message th a::before { content: "\f0e0"; } /* envelope (Contact Messages) */
+/* Custom Platform Administration and Support Icons */
+/* Custom Platform Administration and Support Icons */
+/* Custom Platform Administration and Support Icons */
+#nav-sidebar .module tr.model-custom-admins th a::before {
+  content: "\f0c0";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
 
+#nav-sidebar .module tr.model-roles-permissions th a::before {
+  content: "\f084";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+#nav-sidebar .module tr.model-support th a::before {
+  content: "\f590";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
 
 /* Styling for the 'Add' and 'Change' links (Side actions) */
 #nav-sidebar .module a.addlink, 
@@ -1284,7 +1303,7 @@ a.changelink {
 
 #user-tools a[href="/"]::before {
   content: "\f06e"; /* eye icon */
-  font-family: "Font Awesome 5 Free";
+  font-family: "Font Awesome 6 Free";
   font-weight: 900;
   margin-right: 6px;
 }
@@ -1292,7 +1311,7 @@ a.changelink {
 /* Add an icon before Logout */
 #user-tools a[href*="logout"]::before {
   content: "\f2f5"; /* logout icon */
-  font-family: "Font Awesome 5 Free";
+  font-family: "Font Awesome 6 Free";
   font-weight: 900;
   margin-right: 6px;
 }
@@ -2059,4 +2078,86 @@ body.login .submit-row input {
 #user-tools button.theme-toggle:focus-visible {
     outline: 2px solid #efd77f !important;
     outline-offset: 3px !important;
+}
+
+
+/* ==========================================
+   UniVo - Integrated Top Navigation
+   ========================================== */
+
+/* Make the header a single aligned navigation bar */
+#header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 24px !important;
+    min-height: 76px !important;
+    padding: 12px 28px !important;
+    box-sizing: border-box !important;
+}
+
+/* Brand */
+#header #branding {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+}
+
+/* Platform Insights sits alongside the user controls */
+#header #nav-global {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    margin-left: auto !important;
+    min-width: 0 !important;
+}
+
+.platform-top-nav {
+    display: flex !important;
+    align-items: center !important;
+}
+
+.platform-nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(139, 92, 246, 0.3) !important;
+    border-radius: 10px !important;
+    background: rgba(139, 92, 246, 0.12) !important;
+    color: #c4b5fd !important;
+    font: 600 0.85rem var(--univo-font) !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: all 0.2s ease !important;
+}
+
+.platform-nav-link:hover {
+    background: rgba(139, 92, 246, 0.24) !important;
+    border-color: var(--univo-primary) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.platform-nav-link i {
+    font-size: 0.95rem !important;
+}
+
+/* Keep user controls together */
+#header #user-tools {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    #header {
+        flex-wrap: wrap !important;
+    }
+
+    #header #nav-global {
+        margin-left: 0 !important;
+    }
 }

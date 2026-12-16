@@ -15,6 +15,12 @@ from .forms import AdminRoleForm
 from django.contrib import admin
 from django.db import transaction
 from . import support_views
+from datetime import datetime, timedelta
+from django.db.models import Count
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+
+from user.models import user, community, post, meetup
 
 # @super_admin_required
 # @require_POST
@@ -357,4 +363,139 @@ def support_status_change(request, message_id):
         request,
         message_id,
         'support_message_detail',
+    )
+    
+    
+
+@super_admin_required
+def platform_insights(request):
+    current_year = timezone.localdate().year
+
+    # Find the earliest year containing records.
+    earliest_years = []
+
+    for model, date_field in [
+        (user, "registrationdt"),
+        (community, "createddt"),
+        (post, "createddt"),
+        (meetup, "createddt"),
+    ]:
+        first_record = (
+            model.objects
+            .order_by(date_field)
+            .values_list(date_field, flat=True)
+            .first()
+        )
+
+        if first_record:
+            earliest_years.append(
+                timezone.localtime(first_record).year
+            )
+
+    earliest_year = min(earliest_years, default=current_year)
+
+    available_years = list(
+        range(current_year, earliest_year - 1, -1)
+    )
+
+    # Read the selected year from the URL.
+    try:
+        selected_year = int(request.GET.get("year", current_year))
+    except (TypeError, ValueError):
+        selected_year = current_year
+
+    if selected_year not in available_years:
+        selected_year = current_year
+
+    start_datetime = timezone.make_aware(
+        datetime(selected_year, 1, 1),
+        timezone.get_current_timezone(),
+    )
+
+    end_datetime = timezone.make_aware(
+        datetime(selected_year + 1, 1, 1),
+        timezone.get_current_timezone(),
+    )
+
+    def monthly_counts(model, date_field):
+        records = (
+            model.objects
+            .filter(
+                **{
+                    f"{date_field}__gte": start_datetime,
+                    f"{date_field}__lt": end_datetime,
+                }
+            )
+            .values_list(date_field, flat=True)
+        )
+
+        counts = {}
+
+        for record_date in records:
+            if record_date is None:
+                continue
+
+            local_date = timezone.localtime(record_date).date()
+            month = local_date.month
+
+            counts[month] = counts.get(month, 0) + 1
+
+        return [
+            {
+                "label": datetime(selected_year, month, 1).strftime("%b"),
+                "count": counts.get(month, 0),
+            }
+            for month in range(1, 13)
+        ]
+
+    context = {
+        "title": "Platform Insights",
+        "total_users": user.objects.count(),
+        "total_communities": community.objects.count(),
+        "total_posts": post.objects.count(),
+        "total_meetups": meetup.objects.count(),
+
+        "selected_year": selected_year,
+        "available_years": available_years,
+
+        "user_trend": monthly_counts(user, "registrationdt"),
+        "community_trend": monthly_counts(community, "createddt"),
+        "post_trend": monthly_counts(post, "createddt"),
+        "meetup_trend": monthly_counts(meetup, "createddt"),
+
+        "recent_users": user.objects.order_by("-registrationdt")[:5],
+        "recent_communities": community.objects.select_related(
+            "userid"
+        ).order_by("-createddt")[:5],
+        "recent_posts": post.objects.select_related(
+            "userid"
+        ).order_by("-createddt")[:5],
+        "recent_meetups": meetup.objects.select_related(
+            "created_by"
+        ).order_by("-createddt")[:5],
+    }
+
+    context["charts"] = [
+        {
+            "title": "User Registrations",
+            "data": context["user_trend"],
+        },
+        {
+            "title": "Community Growth",
+            "data": context["community_trend"],
+        },
+        {
+            "title": "Post Activity",
+            "data": context["post_trend"],
+        },
+        {
+            "title": "Meetup Activity",
+            "data": context["meetup_trend"],
+        },
+    ]
+
+    return render(
+        request,
+        "admin/platform_insights/dashboard.html",
+        admin_context(request, context),
     )

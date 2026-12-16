@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'admin/css/admin_custom.css' %}?v=8.4">
+<link rel="stylesheet" href="{% static 'admin/css/admin_custom.css' %}?v=8.5">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 {% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'admin/css/admin_custom.css' %}?v=8.4">
+<link rel="stylesheet" href="{% static 'admin/css/admin_custom.css' %}?v=8.5">
 {% endblock %}
 
 {% block branding %}
@@ -32,9 +32,16 @@
 </span>
 {% endblock %}
 
-{% block nav-global %}{% endblock %}
-
 {% block userlinks %}
+
+{% if user.is_authenticated and user.custom_admin_account.is_active and user.custom_admin_account.is_super_admin %}
+<a href="{% url 'super_admin_django:platform_insights' %}"
+   class="platform-nav-link">
+    <i class="fas fa-chart-line"></i>
+    <span>Platform Insights</span>
+</a>
+{% endif %}
+
 <a href="{% url 'admin:password_change' %}" class="admin-header-link">
     <i class="fas fa-key"></i>
     <span>Change password</span>
@@ -49,4 +56,5 @@
 </form>
 
 {% include "admin/color_theme_toggle.html" %}
+
 {% endblock %}

@@ -7,6 +7,12 @@ from . import super_admin_django_views as views
 app_name = 'super_admin_django'
 urlpatterns = [
     # Custom Admin management
+        # Super Admin Platform Insights
+    path(
+        'platform-insights/',
+        admin.site.admin_view(views.platform_insights),
+        name='platform_insights',
+    ),
     path(
         'custom-admins/',
         admin.site.admin_view(views.custom_admins_list),
