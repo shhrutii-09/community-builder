@@ -1,0 +1,315 @@
+```django
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    #changelist {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    #changelist .changelist-form-container {
+        width: 100%;
+    }
+
+    #changelist .results,
+    #changelist .paginator,
+    #changelist .actions,
+    #changelist-filter,
+    #changelist-search,
+    #toolbar,
+    .object-tools {
+        display: none !important;
+    }
+
+    .comments-wrapper {
+        padding: 10px 0 25px;
+        color: var(--body-fg);
+    }
+
+    .comments-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .comments-heading h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 5px;
+        color: var(--body-fg);
+    }
+
+    .comments-heading p {
+        color: var(--body-quiet-color);
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .comments-count {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: white;
+        border-radius: 14px;
+        padding: 14px 22px;
+        min-width: 125px;
+        text-align: center;
+    }
+
+    .comments-count strong {
+        display: block;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .comments-count span {
+        font-size: 12px;
+        opacity: .9;
+    }
+
+    .comments-search {
+        margin-bottom: 20px;
+    }
+
+    .comments-search input {
+        width: 100%;
+        max-width: 430px;
+        padding: 12px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .comments-search input:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    .comments-table-card {
+        background: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .comments-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .comments-table th {
+        text-align: left;
+        padding: 15px 18px;
+        background: var(--darkened-bg);
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .comments-table td {
+        padding: 16px 18px;
+        border-top: 1px solid var(--hairline-color);
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .comments-table tbody tr:hover {
+        background: var(--darkened-bg);
+    }
+
+    .comment-preview {
+        max-width: 360px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .comment-author {
+        font-weight: 600;
+        color: var(--body-fg);
+    }
+
+    .comment-post {
+        color: var(--body-quiet-color);
+        max-width: 220px;
+        overflow-wrap: anywhere;
+    }
+
+    .comment-date {
+        color: var(--body-quiet-color);
+        white-space: nowrap;
+    }
+
+    .comment-edit {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 8px;
+        background: rgba(99,102,241,.12);
+        color: #818cf8 !important;
+        text-decoration: none !important;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .comment-edit:hover {
+        background: rgba(99,102,241,.22);
+    }
+
+    .comments-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: var(--body-quiet-color);
+    }
+
+    .comments-empty h3 {
+        color: var(--body-fg);
+        margin: 0 0 7px;
+        font-size: 18px;
+    }
+
+    .comments-footer {
+        padding: 14px 18px;
+        border-top: 1px solid var(--hairline-color);
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+        .comments-table-card {
+            overflow-x: auto;
+        }
+
+        .comments-table {
+            min-width: 850px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="comments-wrapper">
+
+    <div class="comments-header">
+        <div class="comments-heading">
+            <h2>Comments</h2>
+            <p>View and manage comments posted by community members.</p>
+        </div>
+
+        <div class="comments-count">
+            <strong>{{ cl.result_count }}</strong>
+            <span>Total Comments</span>
+        </div>
+    </div>
+
+    <div class="comments-search">
+        <input
+            type="text"
+            id="commentSearch"
+            placeholder="Search comments, authors or posts..."
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="comments-table-card">
+        <table class="comments-table">
+            <thead>
+                <tr>
+                    <th>Comment</th>
+                    <th>Author</th>
+                    <th>Related Post</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="commentsBody">
+                {% for item in cl.result_list %}
+                <tr class="comment-row">
+                    <td>
+                        <div class="comment-preview">
+                            {{ item.comment|truncatechars:100 }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="comment-author">
+                            {{ item.userid.username }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="comment-post">
+                            {{ item.postid.posttitle }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="comment-date">
+                            {{ item.createddt|date:"d M Y, h:i A" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a
+                            class="comment-edit"
+                            href="{% url 'admin:user_comment_change' item.pk %}"
+                        >
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="comments-empty">
+                            <h3>No comments yet</h3>
+                            <p>Comments will appear here when members interact with posts.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="comments-footer" id="commentsFooter">
+            Showing {{ cl.result_count }} comments
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('commentSearch');
+    const rows = document.querySelectorAll('.comment-row');
+    const footer = document.getElementById('commentsFooter');
+
+    searchInput.addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const matches = row.textContent.toLowerCase().includes(query);
+            row.style.display = matches ? '' : 'none';
+
+            if (matches) visibleCount++;
+        });
+
+        footer.textContent = 'Showing ' + visibleCount + ' comments';
+    });
+});
+</script>
+{% endblock %}
+```

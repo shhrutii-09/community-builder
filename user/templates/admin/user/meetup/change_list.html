@@ -1,0 +1,401 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block title %}Meetups | UniVo Administration{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --meetup-bg: #0b0f19;
+        --meetup-card: #151b2b;
+        --meetup-border: rgba(148, 163, 184, .15);
+        --meetup-text: #f1f5f9;
+        --meetup-muted: #94a3b8;
+        --meetup-purple: #8b5cf6;
+    }
+
+    body, #content, #content-main {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    #content {
+        padding: 24px;
+    }
+
+    .meetup-page {
+        color: var(--meetup-text);
+    }
+
+    .meetup-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .meetup-heading h1 {
+        margin: 0 0 5px;
+        color: var(--meetup-text);
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .meetup-heading p {
+        margin: 0;
+        color: var(--meetup-muted);
+        font-size: 14px;
+    }
+
+    .meetup-add {
+        display: inline-flex;
+        align-items: center;
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: white !important;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .meetup-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .meetup-stat {
+        background: var(--meetup-card);
+        border: 1px solid var(--meetup-border);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .meetup-stat span {
+        display: block;
+        color: var(--meetup-muted);
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .meetup-stat strong {
+        color: var(--meetup-text);
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .meetup-panel {
+        background: var(--meetup-card);
+        border: 1px solid var(--meetup-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .meetup-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--meetup-border);
+        flex-wrap: wrap;
+    }
+
+    .meetup-toolbar h2 {
+        color: var(--meetup-text);
+        font-size: 17px;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .meetup-search {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .meetup-search input {
+        min-width: 240px;
+        padding: 10px 13px;
+        border-radius: 9px;
+        border: 1px solid var(--meetup-border);
+        background: #0b1220;
+        color: var(--meetup-text);
+        font: inherit;
+    }
+
+    .meetup-search button {
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 16px;
+        background: var(--meetup-purple);
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .meetup-table-wrap {
+        overflow-x: auto;
+    }
+
+    .meetup-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .meetup-table th {
+        padding: 14px 16px;
+        text-align: left;
+        color: var(--meetup-muted);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        border-bottom: 1px solid var(--meetup-border);
+    }
+
+    .meetup-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--meetup-border);
+        color: var(--meetup-text);
+        font-size: 14px;
+    }
+
+    .meetup-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .meetup-title {
+        font-weight: 600;
+    }
+
+    .meetup-subtitle {
+        display: block;
+        margin-top: 4px;
+        color: var(--meetup-muted);
+        font-size: 12px;
+    }
+
+    .meetup-type {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .type-internal {
+        background: rgba(99, 102, 241, .15);
+        color: #a5b4fc;
+    }
+
+    .type-external {
+        background: rgba(14, 165, 233, .15);
+        color: #7dd3fc;
+    }
+
+    .type-offline {
+        background: rgba(16, 185, 129, .15);
+        color: #6ee7b7;
+    }
+
+    .meetup-actions {
+        display: flex;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .meetup-action {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .action-view, .action-edit {
+        background: rgba(139, 92, 246, .15);
+        color: #c4b5fd !important;
+    }
+
+    .action-delete {
+        background: rgba(239, 68, 68, .12);
+        color: #fca5a5 !important;
+    }
+
+    .meetup-empty {
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .meetup-empty-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .meetup-empty h3 {
+        margin: 0 0 8px;
+        color: var(--meetup-text);
+        font-size: 19px;
+    }
+
+    .meetup-empty p {
+        margin: 0 0 18px;
+        color: var(--meetup-muted);
+        font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+        #content {
+            padding: 14px;
+        }
+
+        .meetup-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .meetup-search,
+        .meetup-search input {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="meetup-page">
+
+    <div class="meetup-heading">
+        <div>
+            <h1>Meetups</h1>
+            <p>Manage community meetings and events.</p>
+        </div>
+
+        <a class="meetup-add" href="{% url 'admin:user_meetup_add' %}">
+            + Add Meetup
+        </a>
+    </div>
+
+    <div class="meetup-stats">
+        <div class="meetup-stat">
+            <span>Total Meetups</span>
+            <strong>{{ total_meetups }}</strong>
+        </div>
+
+        <div class="meetup-stat">
+            <span>Upcoming / Ongoing</span>
+            <strong>{{ upcoming_meetups }}</strong>
+        </div>
+
+        <div class="meetup-stat">
+            <span>Past Meetups</span>
+            <strong>{{ past_meetups }}</strong>
+        </div>
+    </div>
+
+    <div class="meetup-panel">
+        <div class="meetup-toolbar">
+            <h2>All Meetups</h2>
+
+            <form method="get" class="meetup-search">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request.GET.q|default:'' }}"
+                    placeholder="Search meetups, communities, creators..."
+                >
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        {% if cl.result_count %}
+        <div class="meetup-table-wrap">
+            <table class="meetup-table">
+                <thead>
+                    <tr>
+                        <th>Meetup</th>
+                        <th>Type</th>
+                        <th>Community</th>
+                        <th>Date & Time</th>
+                        <th>Creator</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for obj in cl.result_list %}
+                    <tr>
+                        <td>
+                            <span class="meetup-title">{{ obj.title }}</span>
+                            <span class="meetup-subtitle">#{{ obj.pk }}</span>
+                        </td>
+
+                        <td>
+                            {% if obj.meetup_type == 'internal' %}
+                                <span class="meetup-type type-internal">Internal</span>
+                            {% elif obj.meetup_type == 'external' %}
+                                <span class="meetup-type type-external">External</span>
+                            {% else %}
+                                <span class="meetup-type type-offline">Offline</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ obj.communityid.communitytitle }}</td>
+
+                        <td>
+                            {{ obj.meeting_date|date:"d M Y" }}
+                            <span class="meetup-subtitle">{{ obj.meeting_date|date:"h:i A" }}</span>
+                        </td>
+
+                        <td>{{ obj.created_by.username }}</td>
+
+                        <td>
+                            <div class="meetup-actions">
+                                <a class="meetup-action action-view"
+                                   href="{% url 'admin:user_meetup_change' obj.pk %}?view=1">
+                                    View
+                                </a>
+
+                                <a class="meetup-action action-edit"
+                                   href="{% url 'admin:user_meetup_change' obj.pk %}">
+                                    Edit
+                                </a>
+
+                                <a class="meetup-action action-delete"
+                                   href="{% url 'admin:user_meetup_delete' obj.pk %}">
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="meetup-empty">
+            <div class="meetup-empty-icon">📅</div>
+            {% if request.GET.q %}
+                <h3>No matching meetups found</h3>
+                <p>Try another search term.</p>
+            {% else %}
+                <h3>No meetups yet</h3>
+                <p>Meetups created by your communities will appear here.</p>
+                <a class="meetup-add" href="{% url 'admin:user_meetup_add' %}">
+                    Create First Meetup
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

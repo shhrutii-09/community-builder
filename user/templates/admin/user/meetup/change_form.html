@@ -1,0 +1,270 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    body, #content {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .meetup-detail {
+        max-width: 1100px;
+        color: #f1f5f9;
+    }
+
+    .meetup-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .meetup-detail-header h1 {
+        color: #f1f5f9;
+        font-size: 25px;
+        margin: 0 0 5px;
+    }
+
+    .meetup-detail-header p {
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    .meetup-detail-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .meetup-detail-btn {
+        display: inline-block;
+        padding: 9px 15px;
+        border-radius: 9px;
+        text-decoration: none !important;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .meetup-back {
+        background: #273449;
+        color: #e2e8f0 !important;
+    }
+
+    .meetup-edit {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: white !important;
+    }
+
+    .meetup-detail-card {
+        background: #151b2b;
+        border: 1px solid rgba(148, 163, 184, .15);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 18px;
+    }
+
+    .meetup-detail-card h2 {
+        color: #f1f5f9;
+        font-size: 17px;
+        margin: 0 0 20px;
+        padding-bottom: 13px;
+        border-bottom: 1px solid rgba(148, 163, 184, .15);
+    }
+
+    .meetup-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .meetup-detail-item label {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .meetup-detail-item div {
+        color: #f1f5f9;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .meetup-description {
+        white-space: pre-wrap;
+        line-height: 1.7;
+    }
+
+    .meetup-detail-image {
+        max-width: 100%;
+        max-height: 320px;
+        border-radius: 12px;
+        object-fit: contain;
+        background: #0b1220;
+    }
+
+    .meetup-detail-badge {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .meetup-internal {
+        background: rgba(99, 102, 241, .15);
+        color: #a5b4fc;
+    }
+
+    .meetup-external {
+        background: rgba(14, 165, 233, .15);
+        color: #7dd3fc;
+    }
+
+    .meetup-offline {
+        background: rgba(16, 185, 129, .15);
+        color: #6ee7b7;
+    }
+
+    @media (max-width: 650px) {
+        .meetup-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .meetup-detail-card {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if request.GET.view == "1" and original %}
+<div class="meetup-detail">
+
+    <div class="meetup-detail-header">
+        <div>
+            <h1>{{ original.title }}</h1>
+            <p>Meetup details · #{{ original.pk }}</p>
+        </div>
+
+        <div class="meetup-detail-actions">
+            <a class="meetup-detail-btn meetup-back"
+               href="{% url 'admin:user_meetup_changelist' %}">
+                Back to Meetups
+            </a>
+
+            <a class="meetup-detail-btn meetup-edit"
+               href="{% url 'admin:user_meetup_change' original.pk %}">
+                Edit Meetup
+            </a>
+        </div>
+    </div>
+
+    <div class="meetup-detail-card">
+        <h2>Meetup Information</h2>
+
+        <div class="meetup-detail-grid">
+            <div class="meetup-detail-item">
+                <label>Meetup Title</label>
+                <div>{{ original.title }}</div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Meetup Type</label>
+                <div>
+                    {% if original.meetup_type == 'internal' %}
+                        <span class="meetup-detail-badge meetup-internal">Internal Video Meeting</span>
+                    {% elif original.meetup_type == 'external' %}
+                        <span class="meetup-detail-badge meetup-external">External Link</span>
+                    {% else %}
+                        <span class="meetup-detail-badge meetup-offline">Offline (In-Person)</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Start Date & Time</label>
+                <div>{{ original.meeting_date|date:"d M Y, h:i A" }}</div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>End Date & Time</label>
+                <div>
+                    {% if original.meeting_end_date %}
+                        {{ original.meeting_end_date|date:"d M Y, h:i A" }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Community</label>
+                <div>{{ original.communityid.communitytitle }}</div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Created By</label>
+                <div>{{ original.created_by.username }}</div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Member Limit</label>
+                <div>
+                    {% if original.member_limit == 0 %}
+                        Unlimited
+                    {% else %}
+                        {{ original.member_limit }} members
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="meetup-detail-item">
+                <label>Created On</label>
+                <div>{{ original.createddt|date:"d M Y, h:i A" }}</div>
+            </div>
+
+            {% if original.meeting_link %}
+            <div class="meetup-detail-item">
+                <label>Meeting Link</label>
+                <div>
+                    <a href="{{ original.meeting_link }}" target="_blank" rel="noopener noreferrer">
+                        Open Meeting Link
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if original.location %}
+            <div class="meetup-detail-item">
+                <label>Location</label>
+                <div>{{ original.location }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="meetup-detail-card">
+        <h2>Description</h2>
+        <div class="meetup-description">{{ original.description|default:"No description provided." }}</div>
+    </div>
+
+    {% if original.thumbnail %}
+    <div class="meetup-detail-card">
+        <h2>Meetup Thumbnail</h2>
+        <img class="meetup-detail-image"
+             src="{{ original.thumbnail.url }}"
+             alt="Meetup thumbnail">
+    </div>
+    {% endif %}
+
+</div>
+{% else %}
+    {{ block.super }}
+{% endif %}
+{% endblock %}

@@ -8,7 +8,7 @@ class state(models.Model):
     statename=models.TextField(max_length=50)
 
     def __str__(self):
-        return "%d-%s"%(self.stateid,self.statename)
+        return self.statename
     
 #city
 class city(models.Model):
@@ -17,7 +17,7 @@ class city(models.Model):
     stateid=models.ForeignKey(state,on_delete=models.CASCADE)
 
     def __str__(self):
-        return "%d-%s"%(self.cityid,self.cityname)
+        return self.cityname
 
 #category
 class category(models.Model):

@@ -1,0 +1,305 @@
+
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block content %}
+<style>
+    :root {
+        --cat-bg: var(--body-bg, #0b0f19);
+        --cat-card: var(--darkened-bg, #151b2b);
+        --cat-text: var(--body-fg, #e5e7eb);
+        --cat-muted: var(--body-quiet-color, #9ca3af);
+        --cat-border: var(--border-color, #30384a);
+        --cat-accent: #6366f1;
+    }
+
+    .category-page {
+        color: var(--cat-text);
+    }
+
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .category-header h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .category-subtitle {
+        color: var(--cat-muted);
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .category-add-btn {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white !important;
+        padding: 11px 18px;
+        border-radius: 9px;
+        text-decoration: none !important;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .category-add-btn:hover {
+        opacity: .9;
+    }
+
+    .category-summary {
+        background: var(--cat-card);
+        border: 1px solid var(--cat-border);
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        max-width: 240px;
+    }
+
+    .category-summary-label {
+        color: var(--cat-muted);
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .category-summary-number {
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .category-panel {
+        background: var(--cat-card);
+        border: 1px solid var(--cat-border);
+        border-radius: 13px;
+        padding: 20px;
+    }
+
+    .category-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .category-panel-header h2 {
+        margin: 0;
+        font-size: 17px;
+    }
+
+    .category-search {
+        width: 260px;
+        max-width: 100%;
+        padding: 10px 13px;
+        border: 1px solid var(--cat-border);
+        border-radius: 8px;
+        background: var(--cat-bg);
+        color: var(--cat-text);
+        outline: none;
+    }
+
+    .category-search:focus {
+        border-color: var(--cat-accent);
+    }
+
+    .category-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .category-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .category-table th {
+        text-align: left;
+        color: var(--cat-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--cat-border);
+    }
+
+    .category-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid var(--cat-border);
+        font-size: 13px;
+    }
+
+    .category-table tbody tr:hover {
+        background: rgba(99, 102, 241, .07);
+    }
+
+    .category-name {
+        font-weight: 600;
+    }
+
+    .category-edit {
+        color: #818cf8 !important;
+        text-decoration: none !important;
+        font-weight: 600;
+    }
+
+    .category-edit:hover {
+        text-decoration: underline !important;
+    }
+
+    .category-footer {
+        color: var(--cat-muted);
+        font-size: 12px;
+        margin-top: 16px;
+    }
+
+    .category-empty {
+        text-align: center;
+        color: var(--cat-muted);
+        padding: 35px 12px;
+    }
+
+    /* Hide the default Django changelist interface */
+    #content-main > ul.object-tools,
+    #changelist-filter,
+    #changelist-search,
+    #changelist-form,
+    #toolbar,
+    .paginator {
+        display: none !important;
+    }
+
+    @media (max-width: 600px) {
+        .category-panel {
+            padding: 14px;
+        }
+
+        .category-header h1 {
+            font-size: 22px;
+        }
+
+        .category-search {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="category-page">
+
+    <div class="category-header">
+        <div>
+            <h1>Categories</h1>
+            <p class="category-subtitle">
+                Manage the categories available across your UniVo platform.
+            </p>
+        </div>
+
+        {% if has_add_permission %}
+            <a href="{% url 'admin:user_category_add' %}" class="category-add-btn">
+                + Add Category
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="category-summary">
+        <div class="category-summary-label">Total Categories</div>
+        <div class="category-summary-number">{{ cl.result_count }}</div>
+    </div>
+
+    <div class="category-panel">
+        <div class="category-panel-header">
+            <h2>Category Directory</h2>
+            <input
+                type="text"
+                id="categorySearch"
+                class="category-search"
+                placeholder="Search categories..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="category-table-wrapper">
+            <table class="category-table">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="categoryTableBody">
+                    {% for item in cl.result_list %}
+                    <tr class="category-row">
+                        <td class="category-name">{{ item.categoryname }}</td>
+                       
+<td>
+    <a
+        href="{% url 'admin:user_category_change' item.pk %}"
+        class="category-edit"
+    >
+        Edit
+    </a>
+
+    <span style="color: var(--cat-muted); margin: 0 8px;">|</span>
+
+    <a
+        href="{% url 'admin:user_category_delete' item.pk %}"
+        class="category-edit"
+        style="color: #ef4444 !important;"
+    >
+        Delete
+    </a>
+</td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="category-empty">
+                            No categories have been added yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="category-footer" id="categoryCount">
+            Showing {{ cl.result_count }} categories
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("categorySearch");
+    const rows = document.querySelectorAll(".category-row");
+    const countLabel = document.getElementById("categoryCount");
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const categoryName = row.querySelector(".category-name")
+                .textContent.toLowerCase();
+
+            const matches = categoryName.includes(query);
+            row.style.display = matches ? "" : "none";
+
+            if (matches) visibleCount++;
+        });
+
+        countLabel.textContent =
+            "Showing " + visibleCount + " of " + rows.length + " categories";
+    });
+});
+</script>
+
+{% endblock %}

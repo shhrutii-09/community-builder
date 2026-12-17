@@ -4,12 +4,19 @@ from datetime import date
 from django.contrib.auth.hashers import make_password
 from .models import *
 from .security import password_error
+from django.db.models import Q
+from django.utils import timezone
 
 # Register your models here.
 admin.site.register(city)
 admin.site.register(state)
-admin.site.register(category)
-
+@admin.register(category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ('categoryname',)
+    search_fields = ('categoryname',)
+    ordering = ('categoryname',)
+    actions = None
+    list_per_page = 20
 GENDER_CHOICES = [('male', 'Male'), ('female', 'Female')]
 
 # class UserForm(forms.ModelForm):
@@ -328,15 +335,117 @@ class CommunityAdminsAdmin(admin.ModelAdmin):
     list_display = ('communityAdminsid', 'communityid', 'adminid', 'addedbyuserid', 'addeddt')
     search_fields = ('adminid__username',)
 
+
+
 @admin.register(post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ('postid', 'posttitle', 'communityid', 'userid', 'isapproved', 'createddt')
-    list_filter = ('isapproved',)
-    search_fields = ('posttitle',)
+    change_list_template = 'admin/user/post/change_list.html'
+    change_form_template = 'admin/user/post/change_form.html'
+
+    list_display = (
+        'post_title',
+        'post_author',
+        'post_community',
+        'approval_status',
+        'createddt',
+    )
+
+    search_fields = (
+        'posttitle',
+        'description',
+        'userid__username',
+        'communityid__communitytitle',
+    )
+
+    ordering = ('-createddt',)
+    list_select_related = ('userid', 'communityid')
+    actions = None
+    list_per_page = 20
+
+    @admin.display(description='Post', ordering='posttitle')
+    def post_title(self, obj):
+        return obj.posttitle
+
+    @admin.display(description='Author', ordering='userid__username')
+    def post_author(self, obj):
+        return obj.userid.username
+
+    @admin.display(description='Community', ordering='communityid__communitytitle')
+    def post_community(self, obj):
+        return obj.communityid.communitytitle if obj.communityid else 'No community'
+
+    @admin.display(description='Approval', ordering='isapproved')
+    def approval_status(self, obj):
+        return 'Approved' if obj.isapproved else 'Pending'
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and request.GET.get('view') == '1':
+            return [field.name for field in self.model._meta.fields]
+        return super().get_readonly_fields(request, obj)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        if request.GET.get('view') == '1':
+            extra_context = extra_context or {}
+            extra_context['show_save'] = False
+            extra_context['show_save_and_continue'] = False
+            extra_context['show_save_and_add_another'] = False
+        return super().change_view(
+            request, object_id, form_url, extra_context=extra_context
+        )
+
+
 
 @admin.register(comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ('commentid', 'postid', 'userid', 'createddt')
+    change_form_template = 'admin/user/comment/change_form.html'
+
+    list_display = (
+        'comment_preview',
+        'commenter',
+        'related_post',
+        'createddt',
+    )
+
+    search_fields = (
+        'comment',
+        'userid__username',
+        'postid__posttitle',
+    )
+
+    ordering = ('-createddt',)
+    list_select_related = ('userid', 'postid')
+    actions = None
+    list_per_page = 20
+
+    readonly_fields = (
+        'comment',
+        'userid',
+        'postid',
+        'createddt',
+    )
+
+    fields = (
+        'comment',
+        'userid',
+        'postid',
+        'createddt',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description='Comment')
+    def comment_preview(self, obj):
+        return obj.comment[:80] + ('...' if len(obj.comment) > 80 else '')
+
+    @admin.display(description='Author')
+    def commenter(self, obj):
+        return obj.userid.username
+
+    @admin.display(description='Post')
+    def related_post(self, obj):
+        return obj.postid.posttitle
+
 
 # @admin.register(like)
 # class LikeAdmin(admin.ModelAdmin):
@@ -348,9 +457,88 @@ class BlogAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description')
     list_filter = ('categoryid',)
 
+
 @admin.register(meetup)
 class MeetupAdmin(admin.ModelAdmin):
-    list_display = ('meetupid', 'title', 'meetup_type', 'communityid', 'meeting_date', 'created_by', 'createddt')
-    search_fields = ('title', 'description')
-    list_filter = ('meetup_type', 'communityid')
+    change_list_template = 'admin/user/meetup/change_list.html'
+    change_form_template = 'admin/user/meetup/change_form.html'
+
+    list_display = (
+        'meetup_title',
+        'meetup_type_label',
+        'meetup_community',
+        'meeting_date',
+        'meetup_creator',
+        'createddt',
+    )
+
+    search_fields = (
+        'title',
+        'description',
+        'communityid__communitytitle',
+        'created_by__username',
+    )
+
+    ordering = ('meeting_date',)
+    list_select_related = ('communityid', 'created_by')
+    list_filter = ()
+    actions = None
+    list_per_page = 20
+
+    @admin.display(description='Meetup', ordering='title')
+    def meetup_title(self, obj):
+        return obj.title
+
+    @admin.display(description='Type', ordering='meetup_type')
+    def meetup_type_label(self, obj):
+        return obj.get_meetup_type_display()
+
+    @admin.display(description='Community', ordering='communityid__communitytitle')
+    def meetup_community(self, obj):
+        return obj.communityid.communitytitle
+
+    @admin.display(description='Creator', ordering='created_by__username')
+    def meetup_creator(self, obj):
+        return obj.created_by.username
+
+    
+    def changelist_view(self, request, extra_context=None):
+        now = timezone.now()
+
+        upcoming = meetup.objects.filter(
+            Q(meeting_end_date__gte=now) |
+            Q(meeting_end_date__isnull=True, meeting_date__gte=now)
+        ).count()
+
+        past = meetup.objects.filter(
+            Q(meeting_end_date__lt=now) |
+            Q(meeting_end_date__isnull=True, meeting_date__lt=now)
+        ).count()
+
+        extra_context = extra_context or {}
+        extra_context.update({
+            'total_meetups': meetup.objects.count(),
+            'upcoming_meetups': upcoming,
+            'past_meetups': past,
+        })
+
+        return super().changelist_view(request, extra_context=extra_context)
+ 
+    
+    def get_readonly_fields(self, request, obj=None):
+        if obj and request.GET.get('view') == '1':
+            return [field.name for field in self.model._meta.fields]
+        return super().get_readonly_fields(request, obj)
+
+    def change_view(self, request, object_id, form_url='', extra_context=None):
+        if request.GET.get('view') == '1':
+            extra_context = extra_context or {}
+            extra_context['show_save'] = False
+            extra_context['show_save_and_continue'] = False
+            extra_context['show_save_and_add_another'] = False
+
+        return super().change_view(
+            request, object_id, form_url, extra_context=extra_context
+        )
+
 
