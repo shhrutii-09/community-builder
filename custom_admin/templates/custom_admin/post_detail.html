@@ -1,0 +1,46 @@
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}Post Details | UniVo{% endblock %}
+{% block page_title %}Post Details{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="padding: 2rem;">
+    <h2>{{ post_obj.posttitle }}</h2>
+
+    <p><strong>Author:</strong> {{ post_obj.userid.username }}</p>
+
+    <p><strong>Community:</strong>
+        {% if post_obj.communityid %}
+            {{ post_obj.communityid.communitytitle }}
+        {% else %}
+            Personal Feed
+        {% endif %}
+    </p>
+
+    <p><strong>Description:</strong> {{ post_obj.description }}</p>
+
+    <p><strong>Status:</strong>
+        {% if post_obj.isapproved %}Approved{% else %}Pending{% endif %}
+    </p>
+
+    <p><strong>Created:</strong> {{ post_obj.createddt }}</p>
+
+    {% if post_obj.thumbnail %}
+        {% if post_obj.is_video %}
+            <video controls style="max-width: 100%; max-height: 400px;">
+                <source src="{{ post_obj.thumbnail.url }}">
+            </video>
+        {% else %}
+            <img src="{{ post_obj.thumbnail.url }}"
+                 alt="Post media"
+                 style="max-width: 100%; max-height: 400px;">
+        {% endif %}
+    {% endif %}
+
+    <p style="margin-top: 1.5rem;">
+        <a href="{% url request.resolver_match.namespace|add:':posts' %}">
+            Back to Posts
+        </a>
+    </p>
+</div>
+{% endblock %}

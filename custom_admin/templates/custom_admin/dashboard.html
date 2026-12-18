@@ -1,6 +1,6 @@
 {% extends 'custom_admin/base.html' %}
 
-{% block title %}Dashboard Overview | Univo Super admin{% endblock %}
+{% block title %}Dashboard Overview | UniVo Administration{% endblock %}
 {% block page_title %}Dashboard Overview{% endblock %}
 
 {% block extra_css %}
@@ -126,6 +126,9 @@
 {% endblock %}
 
 {% block content %}
+
+{% if is_super_admin %}
+
 <div class="stats-grid">
     <div class="glass-panel stat-card">
         <div class="stat-header">
@@ -133,31 +136,22 @@
             <i class="fa-solid fa-users"></i>
         </div>
         <div class="stat-value">{{ total_users }}</div>
-        <div class="stat-trend">
-            <i class="fa-solid fa-arrow-trend-up"></i> + Active Community
-        </div>
     </div>
-    
+
     <div class="glass-panel stat-card">
         <div class="stat-header">
             Total Communities
             <i class="fa-solid fa-layer-group"></i>
         </div>
         <div class="stat-value">{{ total_communities }}</div>
-        <div class="stat-trend">
-            <i class="fa-solid fa-arrow-trend-up"></i> Growing Platform
-        </div>
     </div>
-    
+
     <div class="glass-panel stat-card">
         <div class="stat-header">
             Total Posts
             <i class="fa-solid fa-images"></i>
         </div>
         <div class="stat-value">{{ total_posts }}</div>
-        <div class="stat-trend" style="color: var(--accent-color);">
-            <i class="fa-solid fa-bolt"></i> High Engagement
-        </div>
     </div>
 
     <div class="glass-panel stat-card">
@@ -166,9 +160,6 @@
             <i class="fa-solid fa-calendar-days"></i>
         </div>
         <div class="stat-value">{{ total_meetups }}</div>
-        <div class="stat-trend" style="color: var(--success-color);">
-            <i class="fa-solid fa-calendar-check"></i> Events Active
-        </div>
     </div>
 </div>
 
@@ -176,57 +167,52 @@
     <div class="glass-panel list-card">
         <div class="list-header">
             <h3 class="list-title">Recent Users</h3>
-            <a href="{% url 'custom_admin:users' %}" class="btn btn-primary">View All</a>
+            <a href="{% url request.resolver_match.namespace|add:':users' %}" class="btn btn-primary">View All</a>
         </div>
-        <div class="list-content">
-            {% for user in recent_users %}
-            <div class="list-item">
-                {% if user.profile %}
-                <img src="{{ user.profile.url }}" alt="{{ user.username }}" class="list-item-avatar">
-                {% else %}
-                <div class="list-item-avatar" style="display:flex; align-items:center; justify-content:center; background: var(--accent-gradient);">
-                    {{ user.username|slice:":1"|upper }}
-                </div>
-                {% endif %}
-                <div class="list-item-info">
-                    <div class="list-item-title">{{ user.username }}</div>
-                    <div class="list-item-subtitle">{{ user.email }}</div>
-                </div>
-                <div style="font-size: 0.75rem; color: var(--text-secondary);">
-                    {{ user.registrationdt|date:"M d, Y" }}
-                </div>
+
+        {% for user in recent_users %}
+        <div class="list-item">
+            <div class="list-item-info">
+                <div class="list-item-title">{{ user.username }}</div>
+                <div class="list-item-subtitle">{{ user.email }}</div>
             </div>
-            {% empty %}
-            <div style="color: var(--text-secondary); text-align: center; padding: 2rem;">No users found.</div>
-            {% endfor %}
+            <div>{{ user.registrationdt|date:"M d, Y" }}</div>
         </div>
+        {% empty %}
+        <p>No users found.</p>
+        {% endfor %}
     </div>
 
     <div class="glass-panel list-card">
         <div class="list-header">
             <h3 class="list-title">Recent Communities</h3>
-            <a href="{% url 'custom_admin:communities' %}" class="btn btn-primary">View All</a>
+            <a href="{% url request.resolver_match.namespace|add:':communities' %}" class="btn btn-primary">View All</a>
         </div>
-        <div class="list-content">
-            {% for comm in recent_communities %}
-            <div class="list-item">
-                {% if comm.thumbnail %}
-                <img src="{{ comm.thumbnail.url }}" alt="{{ comm.communitytitle }}" class="list-item-avatar">
-                {% else %}
-                <div class="list-item-avatar" style="background: rgba(255,255,255,0.1);"></div>
-                {% endif %}
-                <div class="list-item-info">
-                    <div class="list-item-title">{{ comm.communitytitle }}</div>
-                    <div class="list-item-subtitle">By {{ comm.userid.username }}</div>
-                </div>
-                <div style="font-size: 0.75rem; color: var(--text-secondary);">
-                    {{ comm.createddt|date:"M d, Y" }}
-                </div>
+
+        {% for comm in recent_communities %}
+        <div class="list-item">
+            <div class="list-item-info">
+                <div class="list-item-title">{{ comm.communitytitle }}</div>
+                <div class="list-item-subtitle">By {{ comm.userid.username }}</div>
             </div>
-            {% empty %}
-            <div style="color: var(--text-secondary); text-align: center; padding: 2rem;">No communities found.</div>
-            {% endfor %}
+            <div>{{ comm.createddt|date:"M d, Y" }}</div>
         </div>
+        {% empty %}
+        <p>No communities found.</p>
+        {% endfor %}
     </div>
 </div>
+
+{% else %}
+
+<div class="glass-panel" style="padding: 2rem;">
+    <h2>Welcome, {{ request.user.username }}!</h2>
+    <p style="color: var(--text-secondary); margin-top: 0.75rem;">
+        Welcome to UniVo Administration. You can manage the sections
+        available to you using the sidebar.
+    </p>
+</div>
+
+{% endif %}
+
 {% endblock %}

@@ -182,11 +182,24 @@
                         {{ post.createddt|date:"M d, Y H:i" }}
                     </td>
                     <td>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <a href="{% url 'admin:user_post_change' post.postid %}" class="action-btn" title="View"><i class="fa-solid fa-eye"></i></a>
-                            <a href="{% url 'admin:user_post_delete' post.postid %}" class="action-btn delete" title="Delete"><i class="fa-solid fa-trash"></i></a>
-                        </div>
-                    </td>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url request.resolver_match.namespace|add:':post_detail' post.postid %}"
+           class="action-btn" title="View">
+            <i class="fa-solid fa-eye"></i>
+        </a>
+
+        {% if 'posts.delete' in request.admin_permissions %}
+        <form method="POST"
+              action="{% url request.resolver_match.namespace|add:':post_delete' post.postid %}"
+              onsubmit="return confirm('Are you sure you want to delete this post?');">
+            {% csrf_token %}
+            <button type="submit" class="action-btn delete" title="Delete">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</td>
                 </tr>
                 {% empty %}
                 <tr>

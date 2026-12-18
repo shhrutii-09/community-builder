@@ -1,0 +1,403 @@
+
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .blog-page { margin-top: 10px; }
+
+    .blog-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .blog-heading h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .blog-description {
+        color: var(--body-quiet-color, #888);
+        font-size: 13px;
+        margin-top: 7px;
+    }
+
+    .blog-button, .blog-edit {
+        display: inline-block;
+        padding: 10px 16px;
+        background: #6366f1;
+        color: white !important;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .blog-button:hover, .blog-edit:hover {
+        opacity: .88;
+    }
+
+    .blog-summary {
+        background: var(--darkened-bg, #222);
+        border: 1px solid var(--border-color, #444);
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+    }
+
+    .blog-summary-label {
+        color: var(--body-quiet-color, #888);
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .blog-summary-count {
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .blog-panel {
+        background: var(--body-bg, #222);
+        border: 1px solid var(--border-color, #444);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .blog-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border-color, #444);
+    }
+
+    .blog-panel-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .blog-panel-header p {
+        color: var(--body-quiet-color, #888);
+        font-size: 13px;
+        margin: 6px 0 0;
+    }
+
+    .blog-search {
+        background: var(--body-bg, #222);
+        border: 1px solid var(--border-color, #555);
+        color: var(--body-fg, #fff);
+        padding: 10px 14px;
+        border-radius: 8px;
+        outline: none;
+        width: 220px;
+        max-width: 100%;
+        font-size: 13px;
+    }
+
+    .blog-search:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, .15);
+    }
+
+    .blog-table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .blog-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: left;
+    }
+
+    .blog-table th {
+        padding: 15px 18px;
+        background: var(--darkened-bg, rgba(255,255,255,.02));
+        color: var(--body-quiet-color, #888);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        border-bottom: 1px solid var(--border-color, #444);
+        white-space: nowrap;
+    }
+
+    .blog-table td {
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--hairline-color, rgba(255,255,255,.06));
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .blog-table tbody tr:last-child td { border-bottom: none; }
+
+    .blog-table tbody tr:hover {
+        background: var(--darkened-bg, rgba(255,255,255,.025));
+    }
+
+    .blog-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 240px;
+    }
+
+    .blog-thumbnail {
+        width: 58px;
+        height: 48px;
+        min-width: 58px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: rgba(99, 102, 241, .12);
+    }
+
+    .blog-thumbnail-placeholder {
+        width: 58px;
+        height: 48px;
+        min-width: 58px;
+        border-radius: 8px;
+        background: rgba(99, 102, 241, .15);
+        color: #818cf8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .blog-title {
+        font-weight: 600;
+        color: var(--body-fg, #fff);
+        max-width: 260px;
+        overflow-wrap: anywhere;
+    }
+
+    .blog-id {
+        display: block;
+        margin-top: 4px;
+        color: var(--body-quiet-color, #888);
+        font-size: 11px;
+    }
+
+    .blog-category {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: rgba(99, 102, 241, .12);
+        color: #818cf8;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .blog-muted {
+        color: var(--body-quiet-color, #888);
+    }
+
+    .blog-date {
+        color: var(--body-quiet-color, #888);
+        white-space: nowrap;
+    }
+
+    .blog-edit {
+        padding: 8px 13px;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .blog-empty {
+        text-align: center;
+        padding: 45px 20px !important;
+        color: var(--body-quiet-color, #888);
+    }
+
+    .blog-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border-color, #444);
+        color: var(--body-quiet-color, #888);
+        font-size: 12px;
+    }
+
+    #content-main > ul.object-tools,
+    #changelist-filter,
+    #changelist-search,
+    #changelist-form,
+    #toolbar,
+    .paginator {
+        display: none !important;
+    }
+
+    @media (max-width: 700px) {
+        .blog-heading, .blog-panel-header {
+            align-items: flex-start;
+        }
+
+        .blog-search { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}
+<div class="blog-heading">
+    <div>
+        <h1>Blogs</h1>
+        <p class="blog-description">
+            Manage blog articles, authors, images and categories.
+        </p>
+    </div>
+
+    {% if has_add_permission %}
+        <a href="{% url 'admin:user_blog_add' %}" class="blog-button">
+            + Add Blog
+        </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="blog-page">
+
+    <div class="blog-summary">
+        <div class="blog-summary-label">Total Blogs</div>
+        <div class="blog-summary-count">{{ cl.result_count }}</div>
+    </div>
+
+    <div class="blog-panel">
+        <div class="blog-panel-header">
+            <div>
+                <h2>Blog Directory</h2>
+                <p>View and manage all articles published on UniVo.</p>
+            </div>
+
+            <input
+                type="text"
+                id="blogSearch"
+                class="blog-search"
+                placeholder="Search blogs..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="blog-table-container">
+            <table class="blog-table">
+                <thead>
+                    <tr>
+                        <th>Blog</th>
+                        <th>Category</th>
+                        <th>Author</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="blogTableBody">
+                    {% for item in cl.result_list %}
+                    <tr>
+                        <td>
+                            <div class="blog-info">
+                                {% if item.image %}
+                                    <img
+                                        src="{{ item.image.url }}"
+                                        alt="{{ item.title }}"
+                                        class="blog-thumbnail"
+                                    >
+                                {% else %}
+                                    <div class="blog-thumbnail-placeholder">
+                                        <span>✎</span>
+                                    </div>
+                                {% endif %}
+
+                                <div>
+                                    <div class="blog-title">
+                                        {{ item.title }}
+                                    </div>
+                                    <span class="blog-id">
+                                        Blog #{{ item.pk }}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if item.categoryid %}
+                                <span class="blog-category">
+                                    {{ item.categoryid.categoryname }}
+                                </span>
+                            {% else %}
+                                <span class="blog-muted">Uncategorized</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.author.username }}</td>
+
+                        <td>
+                            <span class="blog-date">
+                                {{ item.createddt|date:"M d, Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'admin:user_blog_change' item.pk %}"
+                                class="blog-edit"
+                            >
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="blog-empty">
+                            <strong>No blogs yet</strong>
+                            <p>Create your first blog article to get started.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="blog-footer" id="blogCount">
+            Showing {{ cl.result_count }} blogs
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('blogSearch');
+    const tableBody = document.getElementById('blogTableBody');
+    const countLabel = document.getElementById('blogCount');
+
+    if (!searchInput || !tableBody) return;
+
+    const rows = Array.from(tableBody.querySelectorAll('tr'));
+
+    searchInput.addEventListener('input', function () {
+        const searchValue = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const matches = row.textContent.toLowerCase().includes(searchValue);
+            row.style.display = matches ? '' : 'none';
+
+            if (matches) visibleCount++;
+        });
+
+        if (countLabel) {
+            countLabel.textContent = 'Showing ' + visibleCount + ' blogs';
+        }
+    });
+});
+</script>
+{% endblock %}

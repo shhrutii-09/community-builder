@@ -1,0 +1,175 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}{{ page_heading }} | UniVo Administration{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-panel {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        max-width: 850px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: rgba(255,255,255,0.04);
+        color: var(--text-primary);
+        font: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6366f1;
+    }
+
+    .permission-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1rem;
+    }
+
+    .permission-module {
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1rem;
+    }
+
+    .permission-module h3 {
+        margin-bottom: 0.8rem;
+        color: var(--text-primary);
+        text-transform: capitalize;
+    }
+
+    .permission-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin-bottom: 0.7rem;
+        color: var(--text-secondary);
+    }
+
+    .permission-option input {
+        margin-top: 4px;
+        accent-color: #6366f1;
+    }
+
+    .errorlist {
+        color: #f87171;
+        margin-top: 0.4rem;
+        padding-left: 1.2rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.2rem;
+        border-radius: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background: #6366f1;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        color: var(--text-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Role Name</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">
+                Description
+            </label>
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+
+        <div class="form-group">
+           <label>Assign Permissions</label>
+{{ form.permissions.errors }}
+
+<div class="permission-grid">
+    {% regroup form.fields.permissions.queryset by module as module_groups %}
+
+    {% for module_group in module_groups %}
+    <div class="permission-module">
+        <h3>{{ module_group.grouper }}</h3>
+
+        {% for permission in module_group.list %}
+        <label class="permission-option">
+            <input
+    type="checkbox"
+    name="permissions"
+    value="{{ permission.pk }}"
+    {% if permission.pk|stringformat:"s" in selected_permission_ids %}checked{% endif %}
+>
+            <span>
+                {{ permission.name }}
+                <small>({{ permission.codename }})</small>
+            </span>
+        </label>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Save Role   
+            </button>
+
+            <a href="{% url request.resolver_match.namespace|add:':roles_permissions' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

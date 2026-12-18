@@ -14,13 +14,13 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
 from django.views.generic.base import RedirectView
 from django.http import Http404
+from django.contrib import admin
 
 def safe_serve(request, path, document_root=None, **kwargs):
     try:
@@ -28,18 +28,49 @@ def safe_serve(request, path, document_root=None, **kwargs):
     except (UnicodeError, ValueError, OSError):
         raise Http404("File not found or invalid filename encoding")
 
-admin.site.site_header = "UniVo administration"
-admin.site.site_title = "UniVo Admin Portal"
-admin.site.index_title = "Welcome to UniVo Administration Portal"
 
 
 urlpatterns = [
-    path('favicon.ico', RedirectView.as_view(url='/static/assets/images/logo.png')),
+    path(
+        'favicon.ico',
+        RedirectView.as_view(url='/static/assets/images/logo.png')
+    ),
+    # path(
+    # 'admin/roles-permissions/',
+    # include('custom_admin.super_admin_urls', namespace='super_admin')
+    # ),
+
+   path(
+    'admin/',
+    include(
+        'custom_admin.super_admin_django_urls',
+        namespace='super_admin_django'
+    )
+),
+    
+    # Django Admin - UniVo Super Admin
     path('admin/', admin.site.urls),
-    path('custom-admin/', include('custom_admin.urls')),
+
+    # UniVo Delegated Admin Portal
+    path(
+        'custom-admin/',
+        include('custom_admin.urls', namespace='delegated_admin')
+    ),
+
+    # Main website
     path('', include('user.urls')),
-    re_path(r'^media/(?P<path>.*)$', safe_serve, {'document_root': settings.MEDIA_ROOT}),
+
+    re_path(
+        r'^media/(?P<path>.*)$',
+        safe_serve,
+        {'document_root': settings.MEDIA_ROOT}
+    ),
 ]
 
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
 if settings.DEBUG:
     urlpatterns+=static(settings.MEDIA_URL,document_root=settings.MEDIA_ROOT)

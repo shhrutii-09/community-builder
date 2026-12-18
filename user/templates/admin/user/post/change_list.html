@@ -1,0 +1,358 @@
+
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Posts | UniVo Administration{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    #content-main {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .posts-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .posts-header h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .posts-subtitle {
+        color: var(--body-quiet-color);
+        margin-top: 5px;
+    }
+
+    .add-post-btn {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        color: white !important;
+        padding: 11px 19px;
+        border-radius: 9px;
+        text-decoration: none !important;
+        font-weight: 600;
+    }
+
+    .posts-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .post-stat {
+        background: var(--darkened-bg);
+        border: 1px solid var(--hairline-color);
+        border-radius: 12px;
+        padding: 19px;
+    }
+
+    .post-stat-label {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    .post-stat-value {
+        font-size: 27px;
+        font-weight: 700;
+        margin-top: 7px;
+    }
+
+    .posts-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .posts-search {
+        width: 100%;
+        max-width: 380px;
+        padding: 11px 14px;
+        border: 1px solid var(--hairline-color);
+        border-radius: 9px;
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font: inherit;
+    }
+
+    .posts-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--hairline-color);
+        border-radius: 12px;
+        background: var(--darkened-bg);
+    }
+
+    .posts-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .posts-table th {
+        text-align: left;
+        padding: 15px;
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        border-bottom: 1px solid var(--hairline-color);
+        white-space: nowrap;
+    }
+
+    .posts-table td {
+        padding: 16px 15px;
+        border-bottom: 1px solid var(--hairline-color);
+        vertical-align: middle;
+    }
+
+    .posts-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .post-title-cell {
+        font-weight: 600;
+        min-width: 180px;
+    }
+
+    .post-meta {
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .post-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .post-approved {
+        color: #16a34a;
+        background: rgba(34, 197, 94, .12);
+    }
+
+    .post-pending {
+        color: #d97706;
+        background: rgba(245, 158, 11, .13);
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .post-action {
+        padding: 7px 11px;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--hairline-color);
+    }
+
+    .post-view {
+        color: var(--link-fg);
+    }
+
+    .post-delete {
+        color: #dc2626;
+    }
+
+    .posts-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: var(--body-quiet-color);
+    }
+
+    .posts-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 17px;
+        color: var(--body-quiet-color);
+        font-size: 13px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .posts-pagination a {
+        text-decoration: none;
+        padding: 7px 12px;
+        border: 1px solid var(--hairline-color);
+        border-radius: 7px;
+    }
+
+    @media (max-width: 700px) {
+        .posts-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .posts-toolbar {
+            align-items: stretch;
+        }
+
+        .posts-search {
+            max-width: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <div class="posts-header">
+        <div>
+            <h1>Posts</h1>
+            <div class="posts-subtitle">Manage and review community posts.</div>
+        </div>
+        <a href="{% url 'admin:user_post_add' %}" class="add-post-btn">
+            + Add Post
+        </a>
+    </div>
+
+    <div class="posts-stats">
+        <div class="post-stat">
+            <div class="post-stat-label">Total Posts</div>
+            <div class="post-stat-value">{{ cl.result_count }}</div>
+        </div>
+        <div class="post-stat">
+            <div class="post-stat-label">Approved Posts</div>
+            <div class="post-stat-value" id="approved-count">—</div>
+        </div>
+        <div class="post-stat">
+            <div class="post-stat-label">Pending Posts</div>
+            <div class="post-stat-value" id="pending-count">—</div>
+        </div>
+    </div>
+
+    <div class="posts-toolbar">
+        <input
+            type="search"
+            id="postSearch"
+            class="posts-search"
+            placeholder="Search posts, authors or communities..."
+            aria-label="Search posts"
+        >
+    </div>
+
+    <div class="posts-table-wrap">
+        <table class="posts-table">
+            <thead>
+                <tr>
+                    <th>Post</th>
+                    <th>Author</th>
+                    <th>Community</th>
+                    <th>Approval</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="postsTableBody">
+                {% for obj in cl.result_list %}
+                <tr class="post-row">
+                    <td>
+                        <div class="post-title-cell">{{ obj.posttitle }}</div>
+                        <div class="post-meta">Post #{{ obj.pk }}</div>
+                    </td>
+                    <td>{{ obj.userid.username }}</td>
+                    <td>
+                        {% if obj.communityid %}
+                            {{ obj.communityid.communitytitle }}
+                        {% else %}
+                            <span class="post-meta">No community</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if obj.isapproved %}
+                            <span class="post-status post-approved">Approved</span>
+                        {% else %}
+                            <span class="post-status post-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ obj.createddt|date:"d M Y" }}</td>
+<td>
+    <div class="post-actions">
+        <a class="post-action post-view"
+           href="{% url 'admin:user_post_change' obj.pk %}?view=1">
+            View
+        </a>
+
+        <a class="post-action post-view"
+           href="{% url 'admin:user_post_change' obj.pk %}">
+            Edit
+        </a>
+
+        <a class="post-action post-delete"
+           href="{% url 'admin:user_post_delete' obj.pk %}">
+            Delete
+        </a>
+    </div>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="posts-pagination">
+        <span>
+            Showing {{ cl.result_count }} post{{ cl.result_count|pluralize }}
+        </span>
+        {% if cl.has_other_pages %}
+        <div class="post-actions">
+            {% if cl.page_num > 1 %}
+                <a href="?p={{ cl.page_num|add:'-2' }}">Previous</a>
+            {% endif %}
+            {% if cl.page_num < cl.paginator.num_pages %}
+                <a href="?p={{ cl.page_num }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const search = document.getElementById('postSearch');
+    const rows = Array.from(document.querySelectorAll('.post-row'));
+
+    let approved = 0;
+    let pending = 0;
+
+    rows.forEach(row => {
+        if (row.querySelector('.post-approved')) approved++;
+        if (row.querySelector('.post-pending')) pending++;
+    });
+
+    document.getElementById('approved-count').textContent = approved;
+    document.getElementById('pending-count').textContent = pending;
+
+    search.addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+
+        rows.forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(query)
+                ? ''
+                : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

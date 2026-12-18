@@ -1,6 +1,7 @@
+
 {% extends 'custom_admin/base.html' %}
 
-{% block title %}Manage Contact Messages | Univo Super admin{% endblock %}
+{% block title %}Manage Contact Messages | UniVo{% endblock %}
 {% block page_title %}Contact Messages{% endblock %}
 
 {% block extra_css %}
@@ -22,7 +23,7 @@
         background: rgba(255, 255, 255, 0.02);
         color: var(--text-secondary);
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: 0.8rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         border-bottom: 1px solid var(--border-color);
@@ -30,55 +31,24 @@
 
     .modern-table td {
         padding: 1rem 1.5rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
         vertical-align: middle;
     }
 
-    .modern-table tr:last-child td {
-        border-bottom: none;
-    }
-
-    .modern-table tbody tr {
-        transition: background-color 0.2s ease;
-    }
-
     .modern-table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.02);
-    }
-
-    .sender-info {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
+        background: rgba(255,255,255,0.02);
     }
 
     .sender-name {
-        font-weight: 500;
+        display: block;
+        font-weight: 600;
         color: var(--text-primary);
     }
 
     .sender-email {
-        font-size: 0.875rem;
+        display: block;
+        font-size: 0.85rem;
         color: var(--text-secondary);
-    }
-
-    .status-badge {
-        padding: 0.25rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .status-read {
-        background: rgba(16, 185, 129, 0.1);
-        color: var(--success-color);
-        border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-
-    .status-unread {
-        background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.2);
     }
 
     .message-text {
@@ -90,76 +60,196 @@
         font-size: 0.875rem;
     }
 
+    .status-badge {
+        display: inline-block;
+        padding: 0.3rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-new {
+        background: rgba(245,158,11,0.12);
+        color: #f59e0b;
+    }
+
+    .status-progress {
+        background: rgba(59,130,246,0.12);
+        color: #60a5fa;
+    }
+
+    .status-resolved {
+        background: rgba(16,185,129,0.12);
+        color: #10b981;
+    }
+
+    .status-read {
+        background: rgba(16,185,129,0.12);
+        color: #10b981;
+    }
+
+    .status-unread {
+        background: rgba(245,158,11,0.12);
+        color: #f59e0b;
+    }
+
     .action-btn {
+        display: inline-block;
         padding: 0.5rem;
         border-radius: 8px;
         background: rgba(255,255,255,0.05);
         color: var(--text-secondary);
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
         text-decoration: none;
     }
 
     .action-btn:hover {
-        background: rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.12);
         color: var(--text-primary);
+    }
+
+    .status-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        align-items: flex-start;
+    }
+
+    .summary-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-item {
+        padding: 0.7rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .summary-item strong {
+        color: var(--text-primary);
+        margin-left: 0.3rem;
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="glass-panel">
-    <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; align-items: center;">
-        <h2 style="font-size: 1.25rem; font-weight: 600;">Contact Inquiries</h2>
-        <div style="position: relative;">
-            <i class="fa-solid fa-search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
-            <input type="text" id="searchInput" placeholder="Search messages..." style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem 0.5rem 2.5rem; border-radius: 8px; outline: none; width: 250px;">
+
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; gap:1rem; flex-wrap:wrap;
+                margin-bottom:1.5rem;">
+
+        <h2 style="font-size:1.25rem; font-weight:600;">
+            Contact Inquiries
+        </h2>
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search messages..."
+            style="background:rgba(0,0,0,0.2);
+                   border:1px solid var(--border-color);
+                   color:var(--text-primary);
+                   padding:0.6rem 1rem;
+                   border-radius:8px;
+                   outline:none;
+                   width:250px;"
+        >
+    </div>
+
+    <div class="summary-row">
+        <div class="summary-item">
+            New <strong>{{ support_new_count }}</strong>
+        </div>
+        <div class="summary-item">
+            In Progress <strong>{{ support_in_progress_count }}</strong>
+        </div>
+        <div class="summary-item">
+            Resolved <strong>{{ support_resolved_count }}</strong>
         </div>
     </div>
-    
+
     <div class="table-container">
         <table class="modern-table">
             <thead>
                 <tr>
                     <th>Sender</th>
                     <th>Subject</th>
-                    <th>Message Snippet</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>Message</th>
+                    <th>Received</th>
+                    <th>Read Status</th>
+                    <th>Support Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
-            <tbody>
+
+            <tbody id="messageTable">
                 {% for msg in messages %}
                 <tr>
                     <td>
-                        <div class="sender-info">
-                            <div class="sender-details">
-                                <span class="sender-name">{{ msg.name }}</span>
-                                <span class="sender-email">{{ msg.email }}</span>
-                            </div>
+                        <span class="sender-name">{{ msg.name }}</span>
+                        <span class="sender-email">{{ msg.email }}</span>
+                    </td>
+
+                    <td>{{ msg.subject }}</td>
+
+                    <td>
+                        <div class="message-text">
+                            {{ msg.message }}
                         </div>
                     </td>
-                    <td><div style="color: var(--text-primary); font-weight: 500;">{{ msg.subject }}</div></td>
-                    <td><div class="message-text">{{ msg.message }}</div></td>
-                    <td><div style="font-size: 0.875rem;">{{ msg.created_at|date:"M d, Y" }}</div></td>
+
+                    <td>{{ msg.created_at|date:"M d, Y" }}</td>
+
                     <td>
                         {% if msg.is_read %}
-                        <span class="status-badge status-read">Read</span>
+                            <span class="status-badge status-read">
+                                Read
+                            </span>
                         {% else %}
-                        <span class="status-badge status-unread">New</span>
+                            <span class="status-badge status-unread">
+                                Unread
+                            </span>
                         {% endif %}
                     </td>
+
                     <td>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <a href="{% url 'admin:user_contactmessage_change' msg.id %}" class="action-btn" title="View Full Message"><i class="fa-solid fa-message"></i></a>
-                        </div>
+                        {% if msg.status == 'new' %}
+                            <span class="status-badge status-new">
+                                New
+                            </span>
+                        {% elif msg.status == 'in_progress' %}
+                            <span class="status-badge status-progress">
+                                In Progress
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-resolved">
+                                Resolved
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a
+                            href="{% url request.resolver_match.namespace|add:':contact_message_detail' msg.id %}"
+                            class="action-btn"
+                            title="View Message"
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
                     </td>
                 </tr>
+
                 {% empty %}
                 <tr>
-                    <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                    <td colspan="7"
+                        style="text-align:center; padding:3rem;
+                               color:var(--text-secondary);">
                         No contact messages found.
                     </td>
                 </tr>
@@ -168,4 +258,22 @@
         </table>
     </div>
 </div>
+
+<script>
+    document.getElementById('searchInput').addEventListener(
+        'input',
+        function () {
+            const query = this.value.toLowerCase();
+
+            document.querySelectorAll('#messageTable tr').forEach(
+                function (row) {
+                    row.style.display =
+                        row.innerText.toLowerCase().includes(query)
+                        ? ''
+                        : 'none';
+                }
+            );
+        }
+    );
+</script>
 {% endblock %}

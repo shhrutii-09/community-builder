@@ -1,0 +1,259 @@
+
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block title %}Post Details | UniVo Administration{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    #content-main {
+        font-family: 'Outfit', sans-serif;
+        max-width: 1050px;
+    }
+
+    .post-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+    }
+
+    .post-detail-header h1 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .post-detail-subtitle {
+        color: var(--body-quiet-color);
+        margin-top: 5px;
+    }
+
+    .post-detail-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .post-detail-btn {
+        display: inline-block;
+        padding: 9px 15px;
+        border: 1px solid var(--hairline-color);
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .post-back {
+        color: var(--body-fg);
+    }
+
+    .post-delete {
+        color: #dc2626;
+    }
+
+    .post-detail-card {
+        background: var(--darkened-bg);
+        border: 1px solid var(--hairline-color);
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .post-detail-card-header {
+        padding: 19px 23px;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+
+    .post-detail-card-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .post-detail-content {
+        padding: 24px;
+    }
+
+    .post-detail-title {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .post-detail-meta {
+        color: var(--body-quiet-color);
+        font-size: 13px;
+    }
+
+    .post-detail-description {
+        margin-top: 23px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .post-media {
+        margin-top: 22px;
+    }
+
+    .post-media img,
+    .post-media video {
+        display: block;
+        max-width: 100%;
+        max-height: 430px;
+        border-radius: 10px;
+        object-fit: contain;
+    }
+
+    .post-detail-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        padding: 23px;
+        border-top: 1px solid var(--hairline-color);
+    }
+
+    .post-info-label {
+        color: var(--body-quiet-color);
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .post-info-value {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .post-status {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .post-approved {
+        color: #16a34a;
+        background: rgba(34, 197, 94, .12);
+    }
+
+    .post-pending {
+        color: #d97706;
+        background: rgba(245, 158, 11, .13);
+    }
+
+    @media (max-width: 600px) {
+        .post-detail-info {
+            grid-template-columns: 1fr;
+        }
+
+        .post-detail-content,
+        .post-detail-info {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if request.GET.view == "1" %}
+<div id="content-main">
+
+    <div class="post-detail-header">
+        <div>
+            <h1>Post Details</h1>
+            <div class="post-detail-subtitle">
+                Post #{{ original.pk }} · Complete post information
+            </div>
+        </div>
+
+        <div class="post-detail-actions">
+            <a href="{% url 'admin:user_post_changelist' %}"
+               class="post-detail-btn post-back">
+                ← Back to Posts
+            </a>
+
+            <a href="{% url 'admin:user_post_delete' original.pk %}"
+               class="post-detail-btn post-delete">
+                Delete Post
+            </a>
+        </div>
+    </div>
+
+    <div class="post-detail-card">
+        <div class="post-detail-card-header">
+            <h2>Post Information</h2>
+        </div>
+
+        <div class="post-detail-content">
+            <div class="post-detail-title">{{ original.posttitle }}</div>
+
+            <div class="post-detail-meta">
+                Created on {{ original.createddt|date:"d M Y, h:i A" }}
+            </div>
+
+            <div class="post-detail-description">{{ original.description|default:"No description provided." }}</div>
+
+            {% if original.thumbnail %}
+            <div class="post-media">
+                {% if original.is_video %}
+                    <video controls preload="metadata">
+                        <source src="{{ original.thumbnail.url }}">
+                        Your browser does not support video playback.
+                    </video>
+                {% else %}
+                    <img src="{{ original.thumbnail.url }}" alt="Post media">
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="post-detail-info">
+            <div>
+                <div class="post-info-label">Author</div>
+                <div class="post-info-value">{{ original.userid.username }}</div>
+            </div>
+
+            <div>
+                <div class="post-info-label">Community</div>
+                <div class="post-info-value">
+                    {% if original.communityid %}
+                        {{ original.communityid.communitytitle }}
+                    {% else %}
+                        No community
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <div class="post-info-label">Approval Status</div>
+                <div class="post-info-value">
+                    {% if original.isapproved %}
+                        <span class="post-status post-approved">Approved</span>
+                    {% else %}
+                        <span class="post-status post-pending">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <div class="post-info-label">Post ID</div>
+                <div class="post-info-value">#{{ original.pk }}</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% else %}
+    {{ block.super }}
+{% endif %}
+{% endblock %}

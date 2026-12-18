@@ -1,0 +1,111 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block content_title %}
+<div class="univo-form-heading">
+    <h1>{% if add %}Add New User{% else %}Edit User{% endif %}</h1>
+    <p>
+        {% if add %}
+            Create a new UniVo user account and configure their basic information.
+        {% else %}
+            Update the user's personal information, location and account details.
+        {% endif %}
+    </p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="univo-user-form">
+    {{ block.super }}
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .univo-form-heading {
+        margin: 0 0 24px;
+    }
+
+    .univo-form-heading h1 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: var(--body-fg);
+    }
+
+    .univo-form-heading p {
+        color: var(--body-quiet-color);
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .univo-user-form #content-main {
+        max-width: 1100px;
+    }
+
+    .univo-user-form fieldset {
+        margin-bottom: 22px !important;
+        padding: 0 24px 20px !important;
+    }
+
+    .univo-user-form fieldset h2 {
+        margin: 0 -24px 18px !important;
+        padding: 15px 24px !important;
+        font-size: 1rem !important;
+        border-radius: var(--univo-radius-lg) var(--univo-radius-lg) 0 0;
+    }
+
+    .univo-user-form .form-row {
+        padding: 12px 0 !important;
+        border-bottom: 1px solid var(--univo-border);
+    }
+
+    .univo-user-form .form-row:last-child {
+        border-bottom: none;
+    }
+
+    .univo-user-form .form-row label {
+        font-weight: 600;
+        color: var(--body-fg);
+    }
+
+    .univo-user-form input:not([type="radio"]):not([type="checkbox"]),
+    .univo-user-form select,
+    .univo-user-form textarea {
+        border-radius: 9px !important;
+        min-height: 42px;
+        box-sizing: border-box;
+    }
+
+    .univo-user-form .help,
+    .univo-user-form .helptext {
+        color: var(--body-quiet-color);
+        font-size: 0.82rem;
+    }
+
+    .univo-user-form .errorlist {
+        color: var(--error-fg);
+        font-weight: 500;
+    }
+
+    .univo-user-form .submit-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 18px 22px !important;
+    }
+
+    @media (max-width: 767px) {
+        .univo-user-form fieldset {
+            padding: 0 14px 16px !important;
+        }
+
+        .univo-user-form fieldset h2 {
+            margin-left: -14px !important;
+            margin-right: -14px !important;
+            padding: 14px !important;
+        }
+    }
+</style>
+{% endblock %}

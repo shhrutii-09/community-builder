@@ -354,7 +354,7 @@
                 fetch("{% url 'verify_payment' community.communityid %}", {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json",
+                        "Content-Type": "applicat   ion/json",
                         "X-CSRFToken": "{{ csrf_token }}"
                     },
                     body: JSON.stringify({

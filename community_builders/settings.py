@@ -31,8 +31,9 @@ if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-dev-only-key-do-not-use-in-production'
     else:
-        raise ImproperlyConfigured('SECRET_KEY environment variable is required when DEBUG is False.')
-
+        raise ImproperlyConfigured(
+            'SECRET_KEY environment variable is required when DEBUG is False.'
+        )
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
@@ -86,21 +87,45 @@ WSGI_APPLICATION = 'community_builders.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+
 DATABASE_URL = config('DATABASE_URL', default='')
 
 if DATABASE_URL:
     import urllib.parse as urlparse
+
     url = urlparse.urlparse(DATABASE_URL)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql' if url.scheme in ('postgres', 'postgresql') else 'django.db.backends.sqlite3',
-            'NAME': url.path[1:] if url.scheme in ('postgres', 'postgresql') else os.path.join(BASE_DIR, 'db.sqlite3'),
-            'USER': url.username,
-            'PASSWORD': url.password,
-            'HOST': url.hostname,
-            'PORT': url.port,
+
+    if url.scheme in ('postgres', 'postgresql'):
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': url.path[1:],
+                'USER': url.username,
+                'PASSWORD': url.password,
+                'HOST': url.hostname,
+                'PORT': url.port,
+            }
         }
-    }
+
+    elif url.scheme in ('mysql', 'mysql+pymysql'):
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.mysql',
+                'NAME': url.path[1:],
+                'USER': url.username,
+                'PASSWORD': url.password,
+                'HOST': url.hostname,
+                'PORT': url.port or 3306,
+                'OPTIONS': {'charset': 'utf8mb4'},
+            }
+        }
+
+    else:
+        raise ImproperlyConfigured(
+            f"Unsupported DATABASE_URL scheme: {url.scheme}"
+        )
+
 else:
     DATABASES = {
         'default': {
@@ -108,7 +133,6 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -133,7 +157,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
+# DATABASE_URL = config('DATABASE_URL', default='')
 TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
@@ -198,18 +222,6 @@ PASSWORD_RESET_TIMEOUT = config('PASSWORD_RESET_TIMEOUT', default=30 * 60, cast=
 # Public base URL used inside emails, e.g. https://univo.onrender.com
 # If empty, the URL of the incoming request is used (validated by ALLOWED_HOSTS).
 SITE_URL = config('SITE_URL', default='')
-
-# ── Email (used for notifications; prints to the console unless configured) ──
-# EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-# EMAIL_HOST=smtp.gmail.com
-# EMAIL_PORT=587
-# EMAIL_HOST_USER=shrutimp09@gmail.com
-# EMAIL_HOST_PASSWORD=zsnrcjitybtuwtpx
-# EMAIL_USE_TLS=True
-# DEFAULT_FROM_EMAIL = config(
-#     'DEFAULT_FROM_EMAIL',
-#     default='UniVo <no-reply@univo.local>'
-# )
 
 # ── Email Configuration ──
 EMAIL_BACKEND = config(

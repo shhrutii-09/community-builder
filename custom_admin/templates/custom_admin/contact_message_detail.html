@@ -1,0 +1,336 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}Support Message Details | UniVo{% endblock %}
+{% block page_title %}Support Message Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .message-card {
+        min-width: 0;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        color: var(--text-primary);
+    }
+
+    .message-field {
+        margin-bottom: 1.3rem;
+    }
+
+    .message-label {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .message-value {
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
+
+    .full-message,
+    .reply-body {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        padding: 1rem;
+        background: rgba(0,0,0,0.2);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.35rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .status-new {
+        background: rgba(245,158,11,0.12);
+        color: #f59e0b;
+    }
+
+    .status-progress {
+        background: rgba(59,130,246,0.12);
+        color: #60a5fa;
+    }
+
+    .status-resolved {
+        background: rgba(16,185,129,0.12);
+        color: #10b981;
+    }
+
+    .support-form {
+        margin-bottom: 1.5rem;
+    }
+
+    .support-textarea,
+    .support-select {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+        background: rgba(0,0,0,0.2);
+        color: var(--text-primary);
+        margin-bottom: 0.8rem;
+        font: inherit;
+    }
+
+    .support-textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .support-button {
+        display: inline-block;
+        padding: 0.7rem 1rem;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent-color);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .support-button:hover {
+        opacity: 0.9;
+    }
+
+    .gmail-button {
+        background: #b45309;
+    }
+
+    .history-item {
+        border-left: 3px solid var(--accent-color);
+        padding: 0.8rem 1rem;
+        margin-bottom: 1rem;
+        background: rgba(255,255,255,0.025);
+        border-radius: 0 9px 9px 0;
+    }
+
+    .history-meta {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.6rem;
+    }
+
+    .history-empty {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .back-link {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        color: var(--text-secondary);
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+    }
+
+    .back-link:hover {
+        color: var(--text-primary);
+    }
+
+    .permission-note {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+
+    @media (max-width: 850px) {
+        .support-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<a class="back-link" href="{{ list_url }}">
+    <i class="fa-solid fa-arrow-left"></i>
+    Back to Contact Messages
+</a>
+
+<div class="support-layout">
+
+    <!-- Original message -->
+    <div class="glass-panel message-card">
+        <h2 class="section-title">{{ message.subject }}</h2>
+
+        <div class="message-field">
+            <span class="message-label">Support Status</span>
+
+            {% if message.status == 'new' %}
+                <span class="status-badge status-new">New</span>
+            {% elif message.status == 'in_progress' %}
+                <span class="status-badge status-progress">In Progress</span>
+            {% else %}
+                <span class="status-badge status-resolved">Resolved</span>
+            {% endif %}
+        </div>
+
+        <div class="message-field">
+            <span class="message-label">Read Status</span>
+            <div class="message-value">
+                {% if message.is_read %}Read{% else %}Unread{% endif %}
+            </div>
+        </div>
+
+        <div class="message-field">
+            <span class="message-label">Sender</span>
+            <div class="message-value">{{ message.name }}</div>
+        </div>
+
+        <div class="message-field">
+            <span class="message-label">Email Address</span>
+            <div class="message-value">
+                <a href="mailto:{{ message.email }}"
+                   style="color:var(--accent-color);">
+                    {{ message.email }}
+                </a>
+            </div>
+        </div>
+
+        <div class="message-field">
+            <span class="message-label">Received On</span>
+            <div class="message-value">
+                {{ message.created_at|date:"M d, Y - h:i A" }}
+            </div>
+        </div>
+
+        <div class="message-field">
+            <span class="message-label">Full Message</span>
+            <div class="message-value full-message">{{ message.message }}</div>
+        </div>
+    </div>
+
+    <!-- Support actions and history -->
+    <div>
+
+        {% if can_reply %}
+        <div class="glass-panel support-form">
+            <h2 class="section-title">Reply to Inquiry</h2>
+
+            <form method="post"
+                  action="{% url request.resolver_match.namespace|add:':support_dashboard_reply' message.id %}">
+                {% csrf_token %}
+
+                <textarea
+                    name="reply_body"
+                    class="support-textarea"
+                    placeholder="Write your reply..."
+                    required
+                ></textarea>
+
+                <button type="submit" class="support-button">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Send Reply
+                </button>
+            </form>
+
+            <hr style="border-color:var(--border-color); margin:1.2rem 0;">
+
+            <a
+                href="{{ gmail_compose_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="support-button gmail-button"
+            >
+                <i class="fa-solid fa-envelope"></i>
+                Open Gmail
+            </a>
+
+            <p class="permission-note">
+                After actually sending the email through Gmail, return here
+                and confirm it below.
+            </p>
+
+            <form method="post"
+                  action="{% url request.resolver_match.namespace|add:':support_gmail_replied' message.id %}"
+                  onsubmit="return confirm('Have you actually sent this reply through Gmail?');"
+                  style="margin-top:0.8rem;">
+                {% csrf_token %}
+
+                <button type="submit" class="support-button">
+                    <i class="fa-solid fa-check"></i>
+                    Mark as Replied
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if can_resolve %}
+        <div class="glass-panel support-form">
+            <h2 class="section-title">Update Support Status</h2>
+
+            <form method="post"
+                  action="{% url request.resolver_match.namespace|add:':support_status_change' message.id %}">
+                {% csrf_token %}
+
+                <select name="status" class="support-select" required>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if message.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="support-button">
+                    Update Status
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="glass-panel">
+            <h2 class="section-title">Reply History</h2>
+
+            {% for reply in replies %}
+            <div class="history-item">
+                <div class="history-meta">
+                    <strong>
+                        {{ reply.admin.username|default:"Admin account unavailable" }}
+                    </strong>
+                    ·
+                    {{ reply.get_channel_display }}
+                    ·
+                    {{ reply.created_at|date:"M d, Y - h:i A" }}
+                </div>
+
+                {% if reply.body %}
+                    <div class="reply-body">{{ reply.body }}</div>
+                {% else %}
+                    <div class="history-empty">
+                        Reply sent externally through Gmail.
+                        Message content is not stored.
+                    </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="history-empty">
+                No replies have been recorded yet.
+            </p>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

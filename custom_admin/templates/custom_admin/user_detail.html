@@ -1,0 +1,37 @@
+
+{% extends 'custom_admin/base.html' %}
+
+{% block title %}User Details | UniVo{% endblock %}
+{% block page_title %}User Details{% endblock %}
+
+{% block content %}
+<div class="glass-panel">
+
+    <h2>{{ selected_user.username }}</h2>
+
+    <p><strong>User ID:</strong> {{ selected_user.userid }}</p>
+    <p><strong>Email:</strong> {{ selected_user.email }}</p>
+    <p><strong>Phone:</strong> {{ selected_user.phone|default:"Not provided" }}</p>
+    <p><strong>Gender:</strong> {{ selected_user.gender }}</p>
+    <p><strong>Date of Birth:</strong> {{ selected_user.dob }}</p>
+    <p><strong>City:</strong> {{ selected_user.cityid.cityname }}</p>
+    <p><strong>State:</strong> {{ selected_user.cityid.stateid.statename }}</p>
+    <p><strong>Bio:</strong> {{ selected_user.bio|default:"No bio provided" }}</p>
+    <p><strong>Registration Date:</strong> {{ selected_user.registrationdt }}</p>
+    <p><strong>Last Seen:</strong> {{ selected_user.last_seen|default:"Not available" }}</p>
+
+    <p>
+        <strong>Account Status:</strong>
+        {% if selected_user.is_suspended %}
+            Suspended
+        {% else %}
+            Active
+        {% endif %}
+    </p>
+
+    <a href="{% url request.resolver_match.namespace|add:':users' %}" class="btn btn-primary">
+        Back to Users
+    </a>
+
+</div>
+{% endblock %}
